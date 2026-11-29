@@ -52,6 +52,8 @@ pub struct Settings {
     pub theme: String,
     pub compact_mode: bool,
     pub reduce_motion: bool,
+    pub transparency: bool,
+    pub glass_tint: String,
 }
 
 impl Default for Settings {
@@ -76,6 +78,8 @@ impl Default for Settings {
             theme: "dark".into(),
             compact_mode: false,
             reduce_motion: false,
+            transparency: true,
+            glass_tint: "tinted".into(),
         }
     }
 }

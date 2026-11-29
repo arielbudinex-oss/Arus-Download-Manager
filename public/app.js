@@ -312,6 +312,8 @@
     launchRow: $('#launch-row'),
     setUpdates: $('#set-updates'),
     setMotion: $('#set-motion'),
+    setTransparency: $('#set-transparency'),
+    glassPicker: $('#glass-picker'),
     themePicker: $('#theme-picker'),
     densityPicker: $('#density-picker'),
     settingsTabs: [...document.querySelectorAll('[data-settings-tab]')],
@@ -869,7 +871,9 @@
   function appearanceFrom(prefs) {
     return {
       compactMode: Boolean(prefs?.compactMode),
-      reduceMotion: Boolean(prefs?.reduceMotion)
+      reduceMotion: Boolean(prefs?.reduceMotion),
+      transparency: prefs?.transparency !== false,
+      glassTint: prefs?.glassTint === 'clear' ? 'clear' : 'tinted'
     };
   }
 
@@ -877,6 +881,7 @@
     const value = state.previewAppearance || appearanceFrom(prefs || settings());
     document.documentElement.dataset.density = value.compactMode ? 'compact' : 'comfortable';
     document.documentElement.dataset.motion = value.reduceMotion ? 'reduce' : 'full';
+    document.documentElement.dataset.glass = value.transparency ? value.glassTint : 'off';
     if (els.densityPicker) {
       for (const button of els.densityPicker.querySelectorAll('[data-density-value]')) {
         const active = (button.dataset.densityValue === 'compact') === value.compactMode;
@@ -884,7 +889,18 @@
         button.setAttribute('aria-pressed', String(active));
       }
     }
+    if (els.glassPicker) {
+      for (const button of els.glassPicker.querySelectorAll('[data-glass-value]')) {
+        const active = button.dataset.glassValue === value.glassTint;
+        button.classList.toggle('is-active', active);
+        button.setAttribute('aria-pressed', String(active));
+      }
+      els.glassPicker.querySelectorAll('button').forEach((button) => {
+        button.disabled = !value.transparency;
+      });
+    }
     if (els.setMotion) els.setMotion.checked = value.reduceMotion;
+    if (els.setTransparency) els.setTransparency.checked = value.transparency;
   }
 
   function settingsHintFor(tab) {
@@ -948,7 +964,7 @@
 
   function populateAbout() {
     const meta = state.meta;
-    const version = meta?.version || '1.1.1';
+    const version = meta?.version || '1.1.2';
     if (els.aboutVersion) els.aboutVersion.textContent = `v${version}`;
     if (els.aboutVersionRow) els.aboutVersionRow.textContent = version;
     if (els.aboutEngine) els.aboutEngine.textContent = meta?.engine ? `${meta.engine} · axum` : 'Rust · axum';
@@ -1135,7 +1151,7 @@
   function renderUpdateCard() {
     if (!els.updateTitle || !els.updateNote) return;
     const info = state.update;
-    const current = state.meta?.version || '1.1.1';
+    const current = state.meta?.version || '1.1.2';
     if (els.updateDownload) els.updateDownload.hidden = true;
     if (els.updateCheck) {
       els.updateCheck.hidden = false;
@@ -1517,7 +1533,10 @@
 
   function syncBridgeSettings() {
     if (!state.data || !window.arus?.syncSettings) return;
-    const settingsNow = state.data.settings;
+    const preview = state.previewAppearance;
+    const settingsNow = preview
+      ? { ...state.data.settings, ...appearanceFrom(preview) }
+      : state.data.settings;
     const serialized = JSON.stringify(settingsNow);
     if (serialized === state.lastSynced) return;
     state.lastSynced = serialized;
@@ -3037,6 +3056,7 @@
   let shareData = null;
   let shareBusy = false;
   let shareTimer = null;
+  let shareFolder = '';
   const shareEl = (id) => document.getElementById(`share-${id}`);
   const shareText = (value) => window.ArusLang?.t(value) || value;
 
@@ -3052,14 +3072,33 @@
     return parts.length ? parts[parts.length - 1] : 'Downloads';
   }
 
+  function renderShareFolder(path) {
+    const folder = path || settings().downloadDir || '';
+    shareEl('folder-name').textContent = folderName(folder);
+    shareEl('folder-path').textContent = folder;
+    shareEl('folder-path').title = folder;
+  }
+
+  async function pickShareFolder() {
+    if (shareBusy) return;
+    const picked = await chooseFolder(shareFolder || settings().downloadDir || '');
+    if (!picked || !shareEl('dialog').open) return;
+    shareFolder = picked;
+    renderShareFolder(picked);
+    shareEl('status').textContent = shareData?.enabled
+      ? 'Folder changed. Press Update sharing to apply it; the current link keeps the old folder until then.'
+      : '';
+  }
+
   function renderShareStatus(data) {
     shareData = data;
+    if (data.folderPath) shareFolder = data.folderPath;
     shareEl('access').hidden = !data.enabled;
     shareEl('renew-hint').hidden = !data.enabled;
     shareEl('start').textContent = data.enabled ? 'Update sharing' : 'Start sharing';
     shareEl('status').textContent = data.enabled
       ? (data.passwordProtected ? 'Folder sharing is on. Viewers need the password.' : 'Folder sharing is on. Anyone with this link can browse.')
-      : 'Sharing is off. Allow access to your Downloads folder when you are ready.';
+      : 'Sharing is off. Allow access to the selected folder when you are ready.';
     shareEl('url').value = data.url || '';
     shareEl('qr').replaceChildren();
     if (data.enabled && data.url) {
@@ -3078,10 +3117,8 @@
 
   async function openShareDialog() {
     if (!state.data) return;
-    const folder = settings().downloadDir || '';
-    shareEl('folder-name').textContent = folderName(folder);
-    shareEl('folder-path').textContent = folder;
-    shareEl('folder-path').title = folder;
+    shareFolder = '';
+    renderShareFolder(settings().downloadDir || '');
     shareEl('dialog').showModal();
     shareEl('status').textContent = 'Checking local networks…';
     shareEl('start').disabled = true;
@@ -3137,6 +3174,7 @@
           fileIds: [],
           password,
           folder: true,
+          folderPath: shareFolder || settings().downloadDir || '',
           lifetime: shareEl('lifetime').value
         }
       });
@@ -3212,7 +3250,9 @@
       checkUpdates: els.setUpdates.checked,
       theme: state.previewTheme || settings().theme || 'dark',
       compactMode: Boolean(state.previewAppearance?.compactMode),
-      reduceMotion: Boolean(state.previewAppearance?.reduceMotion)
+      reduceMotion: Boolean(state.previewAppearance?.reduceMotion),
+      transparency: appearanceFrom(state.previewAppearance || settings()).transparency,
+      glassTint: appearanceFrom(state.previewAppearance || settings()).glassTint
     };
     els.settingsSave.disabled = true;
     try {
@@ -3287,6 +3327,7 @@
     shareEl('btn').addEventListener('click', openShareDialog);
     document.getElementById('share-head-btn')?.addEventListener('click', openShareDialog);
     shareEl('form').addEventListener('submit', startShare);
+    shareEl('folder-pick').addEventListener('click', pickShareFolder);
     shareEl('stop').addEventListener('click', stopShare);
     shareEl('network').addEventListener('change', updateShareForm);
     shareEl('lifetime').addEventListener('change', updateShareForm);
@@ -3504,6 +3545,24 @@
       };
       applyAppearance();
     });
+    els.setTransparency.addEventListener('change', () => {
+      state.previewAppearance = {
+        ...appearanceFrom(state.previewAppearance || settings()),
+        transparency: els.setTransparency.checked
+      };
+      applyAppearance();
+      syncBridgeSettings();
+    });
+    els.glassPicker.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-glass-value]');
+      if (!button || button.disabled) return;
+      state.previewAppearance = {
+        ...appearanceFrom(state.previewAppearance || settings()),
+        glassTint: button.dataset.glassValue === 'clear' ? 'clear' : 'tinted'
+      };
+      applyAppearance();
+      syncBridgeSettings();
+    });
     els.aboutOpenData.addEventListener('click', () => {
       api('/api/open-data-folder', { method: 'POST' }).catch((err) =>
         toast({ icon: 'i-alert', title: 'Could not open the data folder', body: err.message })
@@ -3533,6 +3592,7 @@
         state.previewAppearance = null;
         if (state.data) applyTheme(state.data.settings.theme || 'dark');
         if (state.data) applyAppearance(state.data.settings);
+        syncBridgeSettings();
       }
       state.settingsSaved = false;
       state.previewTheme = null;

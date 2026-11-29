@@ -60,6 +60,7 @@ pub struct ShareStatus {
     expires_at: Option<u64>,
     password_protected: bool,
     folder: bool,
+    folder_path: Option<String>,
     lifetime: String,
 }
 
@@ -73,6 +74,8 @@ pub struct StartShare {
     pub password: String,
     #[serde(default)]
     pub folder: bool,
+    #[serde(default)]
+    pub folder_path: String,
     #[serde(default)]
     pub lifetime: String,
 }
@@ -145,8 +148,11 @@ impl ShareManager {
         let password = validated_password(input.password)?;
         let (lifetime, lifetime_label) = share_lifetime(&input.lifetime)?;
         let (content, file_ids) = if input.folder {
+            let requested = input.folder_path.trim().to_string();
+            let fallback = download_dir.clone();
             let folder = tokio::task::spawn_blocking(move || {
-                FolderRoot::new(FsPath::new(&download_dir))
+                let path = if requested.is_empty() { fallback } else { requested };
+                FolderRoot::new(FsPath::new(&path))
             })
             .await
             .map_err(|_| FOLDER_ERROR)?
@@ -252,6 +258,7 @@ fn status_of(running: Option<&Running>, interfaces: Vec<LanInterface>) -> ShareS
         expires_at: running.and_then(|r| r.session.expires_at),
         password_protected: running.is_some_and(|r| r.session.password.is_some()),
         folder: running.is_some_and(|r| r.session.folder()),
+        folder_path: running.and_then(|r| r.session.folder_path()),
         lifetime: running
             .map(|r| r.session.lifetime.clone())
             .unwrap_or_default(),
@@ -918,6 +925,21 @@ impl Session {
 
     fn folder(&self) -> bool {
         matches!(self.content, ShareContent::Folder(_))
+    }
+
+    fn folder_path(&self) -> Option<String> {
+        match &self.content {
+            ShareContent::Folder(root) => {
+                let raw = root.root.to_string_lossy();
+                let shown = raw
+                    .strip_prefix(r"\\?\UNC\")
+                    .map(|rest| format!(r"\\{rest}"))
+                    .or_else(|| raw.strip_prefix(r"\\?\").map(str::to_string))
+                    .unwrap_or_else(|| raw.into_owned());
+                Some(shown)
+            }
+            _ => None,
+        }
     }
 
     fn authenticated(&self, headers: &HeaderMap) -> bool {
@@ -1743,7 +1765,7 @@ mod tests {
         let status = serde_json::to_value(status_of(None, vec![])).unwrap();
         assert_eq!(
             status,
-            json!({"enabled":false,"url":null,"fileIds":[],"folder":false,"interfaces":[],"expiresAt":null,"passwordProtected":false,"lifetime":""})
+            json!({"enabled":false,"url":null,"fileIds":[],"folder":false,"folderPath":null,"interfaces":[],"expiresAt":null,"passwordProtected":false,"lifetime":""})
         );
     }
 

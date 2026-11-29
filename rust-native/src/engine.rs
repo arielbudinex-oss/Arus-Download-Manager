@@ -1195,6 +1195,14 @@ impl AppState {
             if let Some(value) = patch.get("reduceMotion") {
                 settings.reduce_motion = value.as_bool().unwrap_or(false);
             }
+            if let Some(value) = patch.get("transparency") {
+                settings.transparency = value.as_bool().unwrap_or(true);
+            }
+            if let Some(tint) = patch.get("glassTint").and_then(|v| v.as_str()) {
+                if tint == "clear" || tint == "tinted" {
+                    settings.glass_tint = tint.to_string();
+                }
+            }
             if next_dir != previous_dir {
                 for dl in core.downloads.iter_mut() {
                     if matches!(dl.status.as_str(), "queued" | "downloading" | "paused")

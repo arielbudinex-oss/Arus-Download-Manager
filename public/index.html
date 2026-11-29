@@ -776,6 +776,19 @@
                   <i class="switch"></i>
                 </label>
               </div>
+              <div class="settings-group">
+                <h4>Window transparency</h4>
+                <label class="toggle-row">
+                  <span><strong>Liquid glass</strong><small>Blur the desktop behind the window and let panels float on frosted glass, like macOS Tahoe.</small></span>
+                  <input type="checkbox" id="set-transparency">
+                  <i class="switch"></i>
+                </label>
+                <div class="segmented" id="glass-picker" role="group" aria-label="Glass tint">
+                  <button type="button" class="segmented-option is-active" data-glass-value="tinted">Tinted</button>
+                  <button type="button" class="segmented-option" data-glass-value="clear">Clear</button>
+                </div>
+                <p class="field-hint">Tinted keeps text readable over bright wallpapers. Clear lets more of the desktop show through.</p>
+              </div>
             </section>
 
             <section class="settings-panel" data-settings-panel="capture" role="tabpanel" hidden>
@@ -816,8 +829,9 @@
               <div class="about-hero">
                 <img class="about-mark" src="/assets/icon-128.png" alt="">
                 <div>
-                  <h3>Arus <span class="about-version" id="about-version">v1.1.1</span></h3>
+                  <h3>Arus <span class="about-version" id="about-version">v1.1.2</span></h3>
                   <p>A quiet download manager for Windows.</p>
+                  <p class="powered-by" translate="no">Powered by Xinet Group</p>
                 </div>
               </div>
               <p class="section-copy">Arus downloads files, HLS, and DASH streams with a segment engine written in Rust. The engine runs on this PC and listens only on the local loopback address. Nothing is routed through a cloud service.</p>
@@ -1026,9 +1040,9 @@
           <div class="update-hero">
             <img class="update-mark" src="/assets/icon-128.png" alt="">
             <div class="update-versions">
-              <div><span>You are on</span><strong id="update-from">1.1.1</strong></div>
+              <div><span>You are on</span><strong id="update-from">1.1.2</strong></div>
               <svg class="icon update-arrow" aria-hidden="true"><use href="#i-right"/></svg>
-              <div><span>Latest version</span><strong id="update-to">1.1.1</strong></div>
+              <div><span>Latest version</span><strong id="update-to">1.1.2</strong></div>
             </div>
           </div>
           <ul class="update-list">
@@ -1060,8 +1074,9 @@
           <div class="lan-scope">
             <span class="lan-scope-icon" aria-hidden="true"><svg class="icon"><use href="#i-folder"/></svg></span>
             <div class="lan-scope-text"><span class="lan-scope-label">Folder access</span><strong id="share-folder-name">Downloads</strong><span class="lan-scope-path" id="share-folder-path" data-no-i18n></span></div>
+            <button type="button" class="ghost lan-scope-pick" id="share-folder-pick">Choose folder</button>
           </div>
-          <p class="lan-scope-note">Anyone you allow can browse every subfolder, view photos, play videos, and save files to their device. New downloads appear right away. Arus never edits or deletes your files while sharing.</p>
+          <p class="lan-scope-note" id="share-folder-note">Anyone you allow can browse every subfolder, view photos, play videos, and save files to their device. New downloads appear right away. Arus never edits or deletes your files while sharing.</p>
           <div class="lan-grid">
             <label class="field"><span>Local network</span><select id="share-network" required data-no-i18n></select></label>
             <label class="field"><span>Access ends</span><select id="share-lifetime"><option value="1h">In 1 hour</option><option value="8h" selected>In 8 hours</option><option value="24h">In 24 hours</option><option value="always">No time limit</option></select></label>

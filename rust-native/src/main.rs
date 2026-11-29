@@ -181,7 +181,11 @@ fn restore_window(window: &tauri::WebviewWindow) {
 }
 
 #[tauri::command]
-fn sync_settings(backend: tauri::State<'_, Backend>, settings: serde_json::Value) {
+fn sync_settings(
+    backend: tauri::State<'_, Backend>,
+    window: tauri::WebviewWindow,
+    settings: serde_json::Value,
+) {
     if let Some(enabled) = settings
         .get("launchAtLogin")
         .and_then(|value| value.as_bool())
@@ -189,6 +193,45 @@ fn sync_settings(backend: tauri::State<'_, Backend>, settings: serde_json::Value
         if let Some(item) = backend.startup_item.lock().ok().and_then(|guard| guard.clone()) {
             let _ = item.set_checked(enabled);
         }
+    }
+    if window.label() == "main" {
+        let transparency = settings
+            .get("transparency")
+            .and_then(|value| value.as_bool())
+            .unwrap_or(true);
+        let tinted = settings
+            .get("glassTint")
+            .and_then(|value| value.as_str())
+            != Some("clear");
+        apply_window_effects(&window, transparency, tinted);
+    }
+}
+
+fn apply_window_effects(window: &tauri::WebviewWindow, transparency: bool, tinted: bool) {
+    if std::env::var("ARUS_OPAQUE_WINDOW").as_deref() == Ok("1") {
+        return;
+    }
+    if transparency {
+        let color = if tinted {
+            Some(tauri::window::Color(20, 22, 24, 170))
+        } else {
+            None
+        };
+        let effects = WindowEffectsConfig {
+            effects: vec![WindowEffect::Acrylic],
+            state: None,
+            radius: None,
+            color,
+            interactive: false,
+        };
+        if let Err(err) = window.set_effects(effects) {
+            let _ = std::fs::write(
+                std::env::temp_dir().join("arus-effects-error.txt"),
+                format!("{err:#?}"),
+            );
+        }
+    } else {
+        let _ = window.set_effects(None);
     }
 }
 
@@ -337,6 +380,13 @@ fn open_main(app: &tauri::AppHandle) {
         return;
     };
     let studio_opaque = std::env::var("ARUS_OPAQUE_WINDOW").as_deref() == Ok("1");
+    let (transparency, tinted) = {
+        let core = backend.state.core.lock();
+        (
+            core.settings.transparency,
+            core.settings.glass_tint != "clear",
+        )
+    };
     let builder = WebviewWindowBuilder::new(app, "main", WebviewUrl::External(parsed))
         .title("Arus")
         .inner_size(1160.0, 720.0)
@@ -349,19 +399,7 @@ fn open_main(app: &tauri::AppHandle) {
     match built {
         Ok(window) => {
             if !studio_opaque {
-                let effects = WindowEffectsConfig {
-                    effects: vec![WindowEffect::Acrylic],
-                    state: None,
-                    radius: None,
-                    color: Some(tauri::window::Color(20, 22, 24, 170)),
-                    interactive: false,
-                };
-                if let Err(err) = window.set_effects(effects) {
-                    let _ = std::fs::write(
-                        std::env::temp_dir().join("arus-effects-error.txt"),
-                        format!("{err:#?}"),
-                    );
-                }
+                apply_window_effects(&window, transparency, tinted);
             }
             #[cfg(windows)]
             set_backdrop_dark(&window, true);

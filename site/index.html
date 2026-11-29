@@ -34,7 +34,7 @@
   "description": "Download manager Rust dan Tauri untuk Windows. Multi-koneksi, HLS/DASH, jadwal unduhan, verifikasi SHA-256, dan berbagi folder lewat Wi-Fi lokal.",
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "IDR" },
   "license": "https://opensource.org/licenses/MIT",
-  "downloadUrl": "https://github.com/arielbudinex-oss/Arus-Download-Manager/releases/latest/download/Arus_1.1.1_x64-setup.exe"
+  "downloadUrl": "https://github.com/arielbudinex-oss/Arus-Download-Manager/releases/latest/download/Arus_1.1.2_x64-setup.exe"
 }
 </script>
 </head>
@@ -61,7 +61,7 @@
         <button type="button" data-lang-value="id" class="is-active" aria-pressed="true">ID</button>
         <button type="button" data-lang-value="en" aria-pressed="false">EN</button>
       </div>
-      <a class="btn btn-sm" href="https://github.com/arielbudinex-oss/Arus-Download-Manager/releases/latest/download/Arus_1.1.1_x64-setup.exe" data-download>
+      <a class="btn btn-sm" href="https://github.com/arielbudinex-oss/Arus-Download-Manager/releases/latest/download/Arus_1.1.2_x64-setup.exe" data-download>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10.5M7.8 10.3 12 14.5l4.2-4.2M5 19h14"/></svg>
         Unduh
       </a>
@@ -95,7 +95,7 @@
       <div class="hero-copy">
         <p class="lede reveal" style="--d:.34s">Arus membagi satu file jadi beberapa bagian, mengunduhnya bersamaan, dan menulis tiap bagian langsung ke disk. Installer 4,1 MB karena antarmukanya memakai WebView2 yang sudah terpasang di Windows, bukan browser bawaan sendiri.</p>
         <div class="hero-actions reveal" style="--d:.4s">
-          <a class="btn btn-primary btn-lg magnetic" href="https://github.com/arielbudinex-oss/Arus-Download-Manager/releases/latest/download/Arus_1.1.1_x64-setup.exe" data-download>
+          <a class="btn btn-primary btn-lg magnetic" href="https://github.com/arielbudinex-oss/Arus-Download-Manager/releases/latest/download/Arus_1.1.2_x64-setup.exe" data-download>
             <span class="magnetic-inner">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10.5M7.8 10.3 12 14.5l4.2-4.2M5 19h14"/></svg>
               <span class="btn-label">Unduh untuk Windows</span>
@@ -108,7 +108,7 @@
           </a>
         </div>
         <p class="hero-meta reveal" style="--d:.46s">
-          <span>Versi 1.1.1</span>
+          <span>Versi 1.1.2</span>
           <span class="meta-sep" aria-hidden="true"></span>
           <span>Lisensi MIT</span>
           <span class="meta-sep" aria-hidden="true"></span>
@@ -121,7 +121,7 @@
           <span class="spotlight-edge" aria-hidden="true"></span>
           <figcaption class="shot-bar">
             <span>Antrean unduhan</span>
-            <span>Arus 1.1.1</span>
+            <span>Arus 1.1.2</span>
           </figcaption>
           <div class="shot-media">
             <img src="assets/app-main.png" width="1440" height="900" alt="Tampilan Arus: antrean unduhan dengan satu transfer aktif, kartu throughput, dan riwayat unduhan selesai." fetchpriority="high">
@@ -165,32 +165,32 @@
     <header class="section-head split reveal">
       <div class="section-head-main">
         <p class="eyebrow">Apa yang baru</p>
-        <h2 id="news-title">Arus 1.1.1: rilis baru tidak lewat lagi.</h2>
+        <h2 id="news-title">Arus 1.1.2: jendela kaca dan folder share sendiri.</h2>
       </div>
-      <p class="section-sub">Rilis 12 November 2026. Tombol Check now selalu memeriksa langsung ke GitHub, dan pemeriksaan latar berjalan tiap enam jam selama Arus terbuka.</p>
+      <p class="section-sub">Rilis 29 November 2026. Transparansi jendela bisa diatur, dan Share to a device sekarang menerima folder apa pun, bukan hanya Downloads.</p>
     </header>
 
     <div class="news-layout">
       <article class="news-lead reveal">
         <div class="news-meta">
-          <span class="news-version">1.1.1</span>
-          <span class="news-date">12 November 2026</span>
+          <span class="news-version">1.1.2</span>
+          <span class="news-date">29 November 2026</span>
         </div>
         <ul class="news-list">
+          <li class="news-item">
+            <h3>Liquid glass di Settings</h3>
+            <p>Di Appearance ada Window transparency. Tinted menjaga teks tetap terbaca di atas wallpaper terang, Clear membiarkan desktop lebih terlihat. Matikan kalau ingin jendela sepenuhnya opak.</p>
+          </li>
+          <li class="news-item">
+            <h3>Share folder mana saja</h3>
+            <p>Tombol Choose folder di panel Share to a device mengganti folder yang dibagikan. Folder baru berlaku setelah Update sharing ditekan, dan tautan lama tetap membuka folder lama sampai saat itu.</p>
+          </li>
           <li class="news-item">
             <h3>Cek manual selalu ke GitHub</h3>
             <p>Check now tidak membaca cache. Tombol ini langsung menanyakan rilis terbaru ke GitHub, jadi versi yang baru terbit terdeteksi saat itu juga.</p>
           </li>
-          <li class="news-item">
-            <h3>Pemeriksaan berkala saat berjalan</h3>
-            <p>Selama Arus berjalan, pemeriksaan diulang tiap enam jam. Jendela yang lama di belakang juga memicu pemeriksaan saat dibuka lagi, dan update yang ditemukan saat jendela tidak aktif muncul sebagai notifikasi Windows.</p>
-          </li>
-          <li class="news-item">
-            <h3>Cache lebih pendek</h3>
-            <p>Hasil pemeriksaan hanya disimpan 15 menit. Sebelumnya enam jam, cukup lama untuk menutupi rilis yang baru terbit.</p>
-          </li>
         </ul>
-        <a class="news-link" href="https://github.com/arielbudinex-oss/Arus-Download-Manager/releases/tag/v1.1.1" target="_blank" rel="noopener">
+        <a class="news-link" href="https://github.com/arielbudinex-oss/Arus-Download-Manager/releases/tag/v1.1.2" target="_blank" rel="noopener">
           Baca catatan rilis
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
         </a>
@@ -540,7 +540,7 @@
             <span class="guide-time">±1 menit</span>
           </header>
           <ol class="guide-list">
-            <li>Tekan Unduh untuk Windows di halaman ini. Installer <code>Arus_1.1.1_x64-setup.exe</code> berukuran sekitar 4,1 MB.</li>
+            <li>Tekan Unduh untuk Windows di halaman ini. Installer <code>Arus_1.1.2_x64-setup.exe</code> berukuran sekitar 4,1 MB.</li>
             <li>Jalankan installer. Karena belum ditandatangani, Windows SmartScreen bisa meminta konfirmasi: pilih More info, lalu Run anyway.</li>
             <li>Ikuti proses pemasangan. Setelah selesai, Arus terbuka dan tetap tersedia di tray meski jendelanya ditutup.</li>
             <li>Panduan ekstensi muncul sekali setelah setup. Kamu bisa mengikutinya langsung, atau menutupnya dan membuka Pengaturan → Tangkapan browser kapan saja.</li>
@@ -734,16 +734,16 @@
       </div>
       <div class="closing-side">
         <div class="closing-actions">
-          <a class="btn btn-primary btn-lg magnetic" href="https://github.com/arielbudinex-oss/Arus-Download-Manager/releases/latest/download/Arus_1.1.1_x64-setup.exe" data-download>
+          <a class="btn btn-primary btn-lg magnetic" href="https://github.com/arielbudinex-oss/Arus-Download-Manager/releases/latest/download/Arus_1.1.2_x64-setup.exe" data-download>
             <span class="magnetic-inner">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10.5M7.8 10.3 12 14.5l4.2-4.2M5 19h14"/></svg>
-              <span class="btn-label">Unduh Arus 1.1.1</span>
+              <span class="btn-label">Unduh Arus 1.1.2</span>
               <span class="btn-sub">Windows 10/11 · 64-bit · 4,1 MB</span>
             </span>
           </a>
           <a class="btn btn-ghost btn-lg" href="https://discord.gg/K84ebNFJV" target="_blank" rel="noopener">Tanya di Discord</a>
         </div>
-        <p class="final-meta">Versi 1.1.1 · Rilis 12 November 2026</p>
+        <p class="final-meta">Versi 1.1.2 · Rilis 29 November 2026</p>
       </div>
     </div>
   </section>
@@ -851,7 +851,7 @@
       </div>
       <p class="dialog-fine">Nominal yang kamu pilih dimasukkan ke kode QR. Arus tidak menyimpan data pembayaran. Pembayaran diproses oleh penyedia QRIS dan aplikasi bank atau e-wallet kamu.</p>
       <div class="dialog-actions">
-        <a class="btn btn-ghost" href="https://github.com/arielbudinex-oss/Arus-Download-Manager/releases/latest/download/Arus_1.1.1_x64-setup.exe" data-download-secondary>
+        <a class="btn btn-ghost" href="https://github.com/arielbudinex-oss/Arus-Download-Manager/releases/latest/download/Arus_1.1.2_x64-setup.exe" data-download-secondary>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10.5M7.8 10.3 12 14.5l4.2-4.2M5 19h14"/></svg>
           Unduh ulang installer
         </a>
