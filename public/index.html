@@ -829,7 +829,7 @@
               <div class="about-hero">
                 <img class="about-mark" src="/assets/icon-128.png" alt="">
                 <div>
-                  <h3>Arus <span class="about-version" id="about-version">v1.1.2</span></h3>
+                  <h3>Arus <span class="about-version" id="about-version">v1.1.3</span></h3>
                   <p>A quiet download manager for Windows.</p>
                   <p class="powered-by" translate="no">Powered by Xinet Group</p>
                 </div>
@@ -851,7 +851,7 @@
                 </div>
                 <div class="update-actions">
                   <button type="button" class="ghost" id="update-check">Check now</button>
-                  <button type="button" class="primary" id="update-download" hidden>Download from website</button>
+                  <button type="button" class="primary" id="update-download" hidden>Download update</button>
                 </div>
               </div>
               <div class="about-actions">
@@ -869,7 +869,7 @@
             <section class="settings-panel" data-settings-panel="privacy" role="tabpanel" hidden>
               <div class="settings-panel-head">
                 <h3>Privacy policy</h3>
-                <p>Last updated 10 November 2026.</p>
+                <p>Last updated 30 November 2026.</p>
               </div>
               <div class="policy-intro">
                 <span class="status-pill"><i></i>Local only</span>
@@ -889,8 +889,9 @@
                   <li>Arus only connects to servers you ask it to download from or scan.</li>
                   <li>Referer, cookies, and user-agent values are forwarded only to the file host, so authenticated downloads keep working.</li>
                   <li>If update checks are on, Arus asks GitHub for the latest release at launch, every 6 hours while running, and whenever you check manually. GitHub sees those requests like any other web visit; Arus sends no account, machine, or download data.</li>
+                  <li>When an update is available, Arus downloads the signed package from GitHub and verifies its signature with the updater public key before installation. The private signing key is never included in the app or release.</li>
                   <li>The download controls listen on 127.0.0.1 and are not reachable from other machines.</li>
-                  <li>Local sharing is off by default. When you enable it, a separate read-only server exposes your Downloads folder on the chosen network, with no write or delete access. Links and optional passwords expire when sharing stops.</li>
+                  <li>Local sharing is off by default. When you enable it, a separate read-only server exposes the folder you choose on the selected network, with no write or delete access. Links and optional passwords expire when sharing stops.</li>
                 </ul>
               </div>
               <div class="policy-block">
@@ -1031,8 +1032,8 @@
       <div class="modal-card">
         <header class="modal-head">
           <div>
-            <h2 id="update-dialog-title">A new version is ready</h2>
-            <p>A newer Arus build is ready on the Arus website.</p>
+            <h2 id="update-dialog-title">A new version is available</h2>
+            <p>A newer Arus build can download and install here.</p>
           </div>
           <button type="button" class="icon-btn" id="update-close" aria-label="Close update" title="Close"><svg class="icon"><use href="#i-x"/></svg></button>
         </header>
@@ -1040,23 +1041,32 @@
           <div class="update-hero">
             <img class="update-mark" src="/assets/icon-128.png" alt="">
             <div class="update-versions">
-              <div><span>You are on</span><strong id="update-from">1.1.2</strong></div>
+              <div><span>You are on</span><strong id="update-from">1.1.3</strong></div>
               <svg class="icon update-arrow" aria-hidden="true"><use href="#i-right"/></svg>
-              <div><span>Latest version</span><strong id="update-to">1.1.2</strong></div>
+              <div><span>Latest version</span><strong id="update-to">1.1.3</strong></div>
             </div>
           </div>
           <ul class="update-list">
-            <li>Share your Downloads folder with a phone or laptop on the same Wi-Fi.</li>
-            <li>Browse folders, view photos, play videos, and save files straight to the other device.</li>
-            <li>A refreshed installer and icons that match the current Arus mark.</li>
+            <li>Updates download automatically in Arus, with progress shown here.</li>
+            <li>The update package is verified with its digital signature before it is applied.</li>
+            <li>Arus closes, updates in place, and reopens without an installer.</li>
           </ul>
-          <p class="update-note">The Arus website opens in your browser so you can download the new installer there.</p>
+          <div class="update-progress" id="update-progress" hidden>
+            <div class="update-progress-meta">
+              <span id="update-progress-label">Downloading update</span>
+              <strong id="update-progress-value">0%</strong>
+            </div>
+            <div class="update-progress-track" id="update-progress-track" role="progressbar" aria-label="Update download progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <span id="update-progress-fill"></span>
+            </div>
+          </div>
+          <p class="update-note" id="update-dialog-note">No installer is needed. Arus will restart to update.</p>
         </div>
         <footer class="modal-foot">
-          <span class="update-hint">You can update later from About.</span>
+          <span class="update-hint">Finish active downloads and stop sharing before updating.</span>
           <div class="foot-actions">
             <button type="button" class="ghost" id="update-later">Later</button>
-            <button type="button" class="primary" id="update-go">Download from website</button>
+            <button type="button" class="primary" id="update-go">Download update</button>
           </div>
         </footer>
       </div>

@@ -14,7 +14,7 @@
 
   function isProtected(url) {
     try {
-      const host = new URL(url).hostname.toLowerCase().replace(/^www\./, '');
+      const host = new URL(url).hostname.toLowerCase().replace(/\.+$/, '').replace(/^www\./, '');
       return host === 'youtu.be' || /(^|\.)(youtube\.com|youtube-nocookie\.com|googlevideo\.com)$/.test(host);
     } catch {
       return false;

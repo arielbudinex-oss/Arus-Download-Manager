@@ -1,5 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod app_update;
 mod dash;
 mod dashtask;
 mod engine;
@@ -10,6 +11,7 @@ mod scan;
 mod server;
 mod share;
 mod store;
+mod update_apply;
 
 use engine::AppState;
 use std::path::{Path, PathBuf};
@@ -20,8 +22,8 @@ use tauri::utils::config::WindowEffectsConfig;
 use tauri::utils::WindowEffect;
 use tauri::{Manager, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 
-struct Backend {
-    state: Arc<AppState>,
+pub(crate) struct Backend {
+    pub(crate) state: Arc<AppState>,
     url: String,
     startup_item: std::sync::Mutex<Option<CheckMenuItem<tauri::Wry>>>,
     _runtime: tokio::runtime::Runtime,
@@ -34,6 +36,11 @@ const BRIDGE_SCRIPT: &str = r#"
     if (!internals || typeof internals.invoke !== 'function') return Promise.resolve(null);
     return internals.invoke(command, args).catch(() => null);
   };
+  const invokeResult = (command, args = {}) => {
+    const internals = window.__TAURI_INTERNALS__;
+    if (!internals || typeof internals.invoke !== 'function') return Promise.reject(new Error('Desktop bridge unavailable'));
+    return internals.invoke(command, args);
+  };
   window.arus = {
     isDesktop: true,
     windowControl: (action) => { invoke('window_action', { action }); },
@@ -41,7 +48,11 @@ const BRIDGE_SCRIPT: &str = r#"
     setLaunchAtLogin: (enabled) => { invoke('launch_at_login', { enabled: Boolean(enabled) }); },
     setWindowTheme: (dark) => { invoke('window_theme', { dark: Boolean(dark) }); },
     syncSettings: (settings) => { invoke('sync_settings', { settings: settings || {} }); },
-    notify: (title, body) => { invoke('notify', { title: String(title || 'Arus'), body: String(body || '') }); }
+    notify: (title, body) => { invoke('notify', { title: String(title || 'Arus'), body: String(body || '') }); },
+    checkAppUpdate: () => invokeResult('check_app_update'),
+    downloadAppUpdate: () => invokeResult('download_app_update'),
+    appUpdateProgress: () => invokeResult('app_update_progress'),
+    installAppUpdate: () => invokeResult('install_app_update')
   };
   window.addEventListener('DOMContentLoaded', () => {
     const bar = document.querySelector('.titlebar');
@@ -668,6 +679,9 @@ fn watch_launch_setting(state: Arc<AppState>) {
 }
 
 fn main() {
+    if update_apply::run_requested() {
+        return;
+    }
     let exe_dir = std::env::current_exe()
         .ok()
         .and_then(|path| path.parent().map(|parent| parent.to_path_buf()))
@@ -722,13 +736,18 @@ fn main() {
 
     tauri::Builder::default()
         .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .invoke_handler(tauri::generate_handler![
             window_action,
             pick_folder,
             notify,
             launch_at_login,
             window_theme,
-            sync_settings
+            sync_settings,
+            app_update::check_app_update,
+            app_update::download_app_update,
+            app_update::app_update_progress,
+            app_update::install_app_update
         ])
         .manage(Backend {
             state,
@@ -736,6 +755,7 @@ fn main() {
             startup_item: std::sync::Mutex::new(None),
             _runtime: runtime,
         })
+        .manage(app_update::UpdateState::default())
         .setup(move |app| {
             {
                 let backend = app.state::<Backend>();

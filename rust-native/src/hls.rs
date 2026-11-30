@@ -380,7 +380,7 @@ impl AppState {
             .client
             .get(&init.url)
             .headers(request_headers(dl, &extra));
-        let mut response = send_cancellable(request, token).await?;
+        let mut response = send_cancellable(&self.client, request, token).await?;
         if !response.status().is_success() {
             return Err(RunError::failed(format!(
                 "HTTP {} for HLS init segment",
@@ -420,7 +420,7 @@ impl AppState {
                 .get(&seg.url)
                 .headers(request_headers(dl, &extra));
             let result = async {
-                let mut response = send_cancellable(request, token).await?;
+                let mut response = send_cancellable(&self.client, request, token).await?;
                 if !response.status().is_success() {
                     return Err(RunError::failed(format!(
                         "HTTP {} for HLS segment {index}",
@@ -518,7 +518,7 @@ pub async fn fetch_text(
     token: &CancellationToken,
 ) -> Result<(String, String), RunError> {
     let request = state.client.get(url).headers(request_headers(dl, &[]));
-    let mut response = send_cancellable(request, token).await?;
+    let mut response = send_cancellable(&state.client, request, token).await?;
     if !response.status().is_success() {
         return Err(RunError::failed(format!(
             "HTTP {}",
@@ -549,7 +549,7 @@ async fn decrypt_segment(
                     .client
                     .get(&key.url)
                     .headers(request_headers(dl, &[]));
-                let mut response = send_cancellable(request, token).await?;
+                let mut response = send_cancellable(&state.client, request, token).await?;
                 if !response.status().is_success() {
                     return Err(RunError::failed(format!(
                         "HTTP {} for HLS key",

@@ -145,10 +145,19 @@
     update: {
       status: 'idle',
       latest: '',
+      current: '',
       available: false,
+      native: false,
+      notes: '',
       url: '',
       error: '',
-      checkedAt: 0
+      errorStage: '',
+      checkedAt: 0,
+      downloadStatus: 'idle',
+      downloaded: 0,
+      total: 0,
+      progress: 0,
+      notifiedReady: false
     }
   };
 
@@ -166,6 +175,7 @@
   const typeButtons = new Map();
   const rowEls = new Map();
   const groupEls = new Map();
+  let updatePollTimer = 0;
 
   const els = {
     windowControls: $('#window-controls'),
@@ -347,6 +357,12 @@
     updateDialog: $('#update-dialog'),
     updateFrom: $('#update-from'),
     updateTo: $('#update-to'),
+    updateProgress: $('#update-progress'),
+    updateProgressTrack: $('#update-progress-track'),
+    updateProgressFill: $('#update-progress-fill'),
+    updateProgressLabel: $('#update-progress-label'),
+    updateProgressValue: $('#update-progress-value'),
+    updateDialogNote: $('#update-dialog-note'),
     updateClose: $('#update-close'),
     updateLater: $('#update-later'),
     updateGo: $('#update-go'),
@@ -964,7 +980,7 @@
 
   function populateAbout() {
     const meta = state.meta;
-    const version = meta?.version || '1.1.2';
+    const version = meta?.version || '1.1.3';
     if (els.aboutVersion) els.aboutVersion.textContent = `v${version}`;
     if (els.aboutVersionRow) els.aboutVersionRow.textContent = version;
     if (els.aboutEngine) els.aboutEngine.textContent = meta?.engine ? `${meta.engine} · axum` : 'Rust · axum';
@@ -1148,65 +1164,195 @@
     }
   }
 
+  function nativeUpdates() {
+    return Boolean(window.arus?.isDesktop && typeof window.arus.checkAppUpdate === 'function');
+  }
+
+  function updateProgressSummary() {
+    const { downloaded, total, progress } = state.update;
+    if (total > 0) return `${formatBytes(downloaded)} / ${formatBytes(total)} · ${Math.round(progress)}%`;
+    if (downloaded > 0) return `${formatBytes(downloaded)} · ${Math.round(progress)}%`;
+    return tt('Preparing…');
+  }
+
+  function notifyUpdateReady() {
+    const info = state.update;
+    if (!info.available || info.notifiedReady) return;
+    info.notifiedReady = true;
+    const title = tt('Arus update available');
+    const body = tt('Version {version} is ready. Restart Arus to update.').replace('{version}', info.latest);
+    if (document.hidden && window.arus?.notify) window.arus.notify(title, body);
+    else if (!els.updateDialog?.open) toast({ icon: 'i-check', title, body, timeout: 6000 });
+  }
+
+  function applyUpdateProgress(result) {
+    if (!result) return;
+    const downloaded = Math.max(0, Number(result.downloaded) || 0);
+    const total = Math.max(0, Number(result.total) || 0);
+    const progress = total > 0
+      ? Math.min(100, Math.max(0, downloaded / total * 100))
+      : result.status === 'ready' ? 100 : 0;
+    state.update.downloadStatus = result.status || 'idle';
+    state.update.downloaded = downloaded;
+    state.update.total = total;
+    state.update.progress = progress;
+    if (result.status === 'ready') notifyUpdateReady();
+    renderUpdateCard();
+  }
+
   function renderUpdateCard() {
+    renderUpdateDialog();
     if (!els.updateTitle || !els.updateNote) return;
     const info = state.update;
-    const current = state.meta?.version || '1.1.2';
-    if (els.updateDownload) els.updateDownload.hidden = true;
+    const current = info.current || state.meta?.version || '1.1.3';
+    if (els.updateDownload) {
+      els.updateDownload.hidden = true;
+      els.updateDownload.disabled = false;
+    }
     if (els.updateCheck) {
       els.updateCheck.hidden = false;
-      els.updateCheck.disabled = info.status === 'loading';
-      els.updateCheck.textContent = info.status === 'error' ? 'Try again' : info.status === 'done' ? 'Check again' : 'Check now';
+      els.updateCheck.disabled = info.status === 'loading' || ['downloading', 'installing'].includes(info.downloadStatus);
+      els.updateCheck.textContent = tt(info.status === 'error' ? 'Try again' : info.status === 'done' ? 'Check again' : 'Check now');
     }
     if (info.status === 'loading') {
-      els.updateTitle.textContent = 'Checking for updates';
-      els.updateNote.textContent = 'Asking GitHub for the latest release.';
+      els.updateTitle.textContent = tt('Checking for updates');
+      els.updateNote.textContent = tt('Asking GitHub for the latest release.');
       return;
     }
-    if (info.status === 'error' || (info.status === 'done' && info.error)) {
-      els.updateTitle.textContent = 'Could not check for updates';
-      els.updateNote.textContent = info.error || 'The release feed is unreachable right now.';
+    if (info.status === 'error' || info.error) {
+      const title = info.errorStage === 'download'
+        ? 'Could not download the update'
+        : info.errorStage === 'install'
+          ? 'Could not update Arus'
+          : 'Could not check for updates';
+      els.updateTitle.textContent = tt(title);
+      els.updateNote.textContent = info.error || tt('The release feed is unreachable right now.');
+      if (info.available && info.native && els.updateDownload) {
+        els.updateDownload.hidden = false;
+        els.updateDownload.textContent = tt(info.errorStage === 'install' ? 'Retry update' : 'Retry download');
+      }
       return;
     }
     if (info.status === 'done' && info.available) {
-      els.updateTitle.textContent = `Arus ${info.latest} is available`;
-      els.updateNote.textContent = `You are on ${current}. Download the new installer from the Arus website.`;
-      if (els.updateDownload) els.updateDownload.hidden = false;
-      if (els.updateCheck) els.updateCheck.hidden = true;
+      if (info.native && ['downloading', 'installing'].includes(info.downloadStatus)) {
+        els.updateTitle.textContent = tt(info.downloadStatus === 'installing' ? 'Updating Arus' : 'Downloading Arus {version}').replace('{version}', info.latest);
+        els.updateNote.textContent = info.downloadStatus === 'installing'
+          ? tt('Arus will close and reopen with the new version.')
+          : updateProgressSummary();
+      } else if (info.native && info.downloadStatus === 'ready') {
+        els.updateTitle.textContent = tt('Arus {version} is ready').replace('{version}', info.latest);
+        els.updateNote.textContent = tt('Update downloaded and verified. Restart Arus to update.');
+      } else if (info.native) {
+        els.updateTitle.textContent = tt('Arus {version} is available').replace('{version}', info.latest);
+        els.updateNote.textContent = tt('The update will download in Arus. No installer is needed.');
+      } else {
+        els.updateTitle.textContent = tt('Arus {version} is available').replace('{version}', info.latest);
+        els.updateNote.textContent = tt('You are on {current}. Download the new installer from the Arus website.').replace('{current}', current);
+      }
+      if (els.updateDownload) {
+        els.updateDownload.hidden = false;
+        els.updateDownload.disabled = ['downloading', 'installing'].includes(info.downloadStatus);
+        els.updateDownload.textContent = tt(!info.native
+          ? 'Download from website'
+          : info.downloadStatus === 'ready'
+            ? 'Restart & update'
+            : info.downloadStatus === 'downloading'
+              ? 'Downloading…'
+              : info.downloadStatus === 'installing'
+                ? 'Updating…'
+                : 'Download update');
+      }
+      if (info.native && els.updateCheck) els.updateCheck.hidden = true;
       return;
     }
     if (info.status === 'done') {
-      els.updateTitle.textContent = 'Arus is up to date';
+      els.updateTitle.textContent = tt('Arus is up to date');
       const time = formatCheckedAt(info.checkedAt);
-      els.updateNote.textContent = `Version ${current} is the latest.${time ? ` Checked at ${time}.` : ''}`;
+      const latest = tt('Version {version} is the latest.').replace('{version}', current);
+      els.updateNote.textContent = time ? `${latest} ${tt('Checked at {time}.').replace('{time}', time)}` : latest;
       return;
     }
-    els.updateTitle.textContent = 'Not checked yet';
-    els.updateNote.textContent = 'Arus can ask GitHub for newer releases at launch and every few hours while it runs.';
+    els.updateTitle.textContent = tt('Not checked yet');
+    els.updateNote.textContent = tt('Arus can ask GitHub for newer releases at launch and every few hours while it runs.');
+  }
+
+  function renderUpdateDialog() {
+    if (!els.updateDialog?.open) return;
+    const info = state.update;
+    const native = info.native && nativeUpdates();
+    if (els.updateFrom) els.updateFrom.textContent = info.current || state.meta?.version || '';
+    if (els.updateTo) els.updateTo.textContent = info.latest || '';
+    const showProgress = native && ['downloading', 'ready', 'installing'].includes(info.downloadStatus);
+    if (els.updateProgress) els.updateProgress.hidden = !showProgress;
+    if (showProgress) {
+      const label = info.downloadStatus === 'ready'
+        ? tt('Update ready')
+        : info.downloadStatus === 'installing'
+          ? tt('Updating Arus')
+          : tt('Downloading update');
+      const value = info.downloadStatus === 'downloading'
+        ? updateProgressSummary()
+        : info.downloadStatus === 'installing' ? '…' : '100%';
+      if (els.updateProgressLabel) els.updateProgressLabel.textContent = label;
+      if (els.updateProgressValue) els.updateProgressValue.textContent = value;
+      if (els.updateProgressTrack) els.updateProgressTrack.setAttribute('aria-valuenow', String(Math.round(info.progress)));
+      if (els.updateProgressFill) els.updateProgressFill.style.width = `${info.progress}%`;
+    }
+    if (els.updateDialogNote) {
+      els.updateDialogNote.classList.toggle('is-error', Boolean(info.error));
+      els.updateDialogNote.textContent = info.error
+        ? info.error
+        : !native
+          ? tt('This preview cannot install updates. Download the latest installer from the Arus website.')
+          : info.downloadStatus === 'downloading'
+            ? tt('Arus keeps downloading in the background. You can close this dialog.')
+            : info.downloadStatus === 'installing'
+              ? tt('Arus will close and reopen with the new version.')
+              : info.downloadStatus === 'ready'
+                ? tt('The update is downloaded and verified. Restart Arus to update.')
+                : tt('No installer is needed. Arus will restart to update.');
+    }
+    if (els.updateGo) {
+      const busy = native && ['downloading', 'installing'].includes(info.downloadStatus);
+      els.updateGo.disabled = busy;
+      els.updateGo.textContent = tt(!native
+        ? 'Download from website'
+        : info.downloadStatus === 'downloading'
+          ? 'Downloading…'
+          : info.downloadStatus === 'installing'
+            ? 'Updating…'
+            : info.downloadStatus === 'ready'
+              ? 'Restart & update'
+              : info.errorStage === 'install'
+                ? 'Retry update'
+                : info.error
+                  ? 'Retry download'
+                  : 'Download update');
+    }
   }
 
   function dialogsBusy() {
     return [...document.querySelectorAll('dialog')].some((dialog) => dialog.open && dialog !== els.updateDialog);
   }
 
-  function showUpdateDialog(info, options = {}) {
-    if (!els.updateDialog || !info.latest) return;
+  function showUpdateDialog(options = {}) {
+    if (!els.updateDialog || !state.update.latest) return;
     if (els.updateDialog.open) return;
-    if (!options.force && readStore(UPDATE_NOTICE_KEY) === info.latest) return;
+    if (!options.force && readStore(UPDATE_NOTICE_KEY) === state.update.latest) return;
     if (dialogsBusy()) {
       const busy = [...document.querySelectorAll('dialog')].find((dialog) => dialog.open && dialog !== els.updateDialog);
       if (!busy || busy.dataset.updateWait === '1') return;
       busy.dataset.updateWait = '1';
       busy.addEventListener('close', () => {
         delete busy.dataset.updateWait;
-        showUpdateDialog(info, { ...options, force: true });
+        showUpdateDialog({ ...options, force: true });
       }, { once: true });
       return;
     }
-    writeStore(UPDATE_NOTICE_KEY, info.latest);
-    if (els.updateFrom) els.updateFrom.textContent = info.current || state.meta?.version || '';
-    if (els.updateTo) els.updateTo.textContent = info.latest;
+    writeStore(UPDATE_NOTICE_KEY, state.update.latest);
+    renderUpdateDialog();
     els.updateDialog.showModal();
+    renderUpdateDialog();
   }
 
   function closeUpdateDialog() {
@@ -1218,57 +1364,174 @@
     openExternal(`${SITE_URL}/`);
   }
 
-  async function checkForUpdates(options = {}) {
-    if (state.update.status === 'loading') return;
-    state.update = { ...state.update, status: 'loading' };
+  function stopUpdatePolling() {
+    if (updatePollTimer) window.clearTimeout(updatePollTimer);
+    updatePollTimer = 0;
+  }
+
+  async function pollUpdateProgress() {
+    if (!nativeUpdates() || !['downloading', 'installing'].includes(state.update.downloadStatus)) return;
+    try {
+      const progress = await window.arus.appUpdateProgress();
+      if (!(progress?.status === 'idle' && state.update.downloadStatus === 'downloading')) {
+        applyUpdateProgress(progress);
+      }
+    } catch (error) {
+      pushReportLog('error', `Update progress failed: ${error.message}`);
+    }
+    if (['downloading', 'installing'].includes(state.update.downloadStatus)) {
+      updatePollTimer = window.setTimeout(pollUpdateProgress, 350);
+    }
+  }
+
+  async function installAppUpdate() {
+    if (!nativeUpdates() || ['downloading', 'installing'].includes(state.update.downloadStatus)) return;
+    state.update = { ...state.update, downloadStatus: 'installing', error: '', errorStage: '' };
     renderUpdateCard();
     try {
-      const result = await api(options.refresh ? '/api/update-check?refresh=1' : '/api/update-check');
-      state.update = {
-        status: 'done',
-        latest: result.latest || '',
-        available: Boolean(result.available),
-        url: result.url || `${REPO_URL}/releases/latest`,
-        error: result.error || '',
-        checkedAt: result.checkedAt || Date.now()
-      };
+      applyUpdateProgress(await window.arus.installAppUpdate());
+    } catch (error) {
+      stopUpdatePolling();
+      state.update = { ...state.update, downloadStatus: 'error', error: error.message, errorStage: 'install' };
       renderUpdateCard();
-      if (result.error) {
-        if (!options.silent) {
-          toast({ icon: 'i-alert', title: 'Could not check for updates', body: result.error, timeout: 6000 });
-        }
-      } else if (result.available) {
-        if (options.silent && document.hidden && window.arus?.isDesktop && readStore(UPDATE_NOTICE_KEY) !== result.latest) {
-          const say = window.ArusLang?.t || ((value) => value);
-          window.arus.notify(
-            say('Arus update available'),
-            say(`Version ${result.latest} is ready. Open Arus to download it.`)
-          );
-        }
-        showUpdateDialog(
-          {
-            latest: result.latest || '',
-            current: result.current || state.meta?.version || '',
-            url: state.update.url
-          },
-          { force: !options.silent }
-        );
-      } else if (!options.silent) {
-        toast({
-          icon: 'i-check',
-          title: 'Arus is up to date',
-          body: `Version ${result.current || state.meta?.version || ''} is the latest.`,
-          timeout: 3200
-        });
+      toast({ icon: 'i-alert', title: tt('Could not update Arus'), body: error.message, timeout: 7000 });
+    }
+  }
+
+  async function downloadAppUpdate(options = {}) {
+    if (!nativeUpdates()) {
+      openUpdateRelease();
+      return;
+    }
+    if (['downloading', 'installing'].includes(state.update.downloadStatus)) return;
+    if (state.update.downloadStatus === 'ready' || state.update.errorStage === 'install') {
+      await installAppUpdate();
+      return;
+    }
+    state.update = {
+      ...state.update,
+      downloadStatus: 'downloading',
+      downloaded: 0,
+      total: 0,
+      progress: 0,
+      error: '',
+      errorStage: ''
+    };
+    renderUpdateCard();
+    stopUpdatePolling();
+    const download = window.arus.downloadAppUpdate();
+    window.setTimeout(pollUpdateProgress, 120);
+    try {
+      applyUpdateProgress(await download);
+    } catch (error) {
+      stopUpdatePolling();
+      state.update = { ...state.update, downloadStatus: 'error', error: error.message, errorStage: 'download' };
+      renderUpdateCard();
+      if (!options.background) {
+        toast({ icon: 'i-alert', title: tt('Could not download the update'), body: error.message, timeout: 7000 });
       }
-    } catch (err) {
-      state.update = { ...state.update, status: 'error', error: err.message };
+    }
+  }
+
+  function handleUpdateAction() {
+    if (!state.update.native) {
+      openUpdateRelease();
+      return;
+    }
+    if (state.update.downloadStatus === 'ready' || state.update.errorStage === 'install') {
+      installAppUpdate();
+    } else {
+      downloadAppUpdate();
+    }
+  }
+
+  async function checkForUpdates(options = {}) {
+    if (state.update.status === 'loading' || ['downloading', 'installing'].includes(state.update.downloadStatus)) return;
+    const native = nativeUpdates();
+    state.update = { ...state.update, status: 'loading', error: '', errorStage: '' };
+    renderUpdateCard();
+    try {
+      if (native) {
+        const result = await window.arus.checkAppUpdate();
+        const progress = await window.arus.appUpdateProgress();
+        state.update = {
+          status: 'done',
+          latest: result.available ? result.latest : result.current,
+          current: result.current || state.meta?.version || '',
+          available: Boolean(result.available),
+          native: true,
+          notes: result.notes || '',
+          url: `${REPO_URL}/releases/latest`,
+          error: '',
+          errorStage: '',
+          checkedAt: Date.now(),
+          downloadStatus: 'idle',
+          downloaded: 0,
+          total: 0,
+          progress: 0,
+          notifiedReady: false
+        };
+        applyUpdateProgress(progress);
+        renderUpdateCard();
+        if (result.available) {
+          showUpdateDialog({ force: !options.silent || options.forceDialog === true });
+          if (state.update.downloadStatus === 'ready') notifyUpdateReady();
+          else downloadAppUpdate({ background: options.silent });
+        } else if (!options.silent) {
+          toast({
+            icon: 'i-check',
+            title: tt('Arus is up to date'),
+            body: tt('Version {version} is the latest.').replace('{version}', result.current || state.meta?.version || ''),
+            timeout: 3200
+          });
+        }
+      } else {
+        const result = await api(options.refresh ? '/api/update-check?refresh=1' : '/api/update-check');
+        state.update = {
+          status: 'done',
+          latest: result.latest || '',
+          current: result.current || state.meta?.version || '',
+          available: Boolean(result.available),
+          native: false,
+          notes: '',
+          url: result.url || `${REPO_URL}/releases/latest`,
+          error: result.error || '',
+          errorStage: result.error ? 'check' : '',
+          checkedAt: result.checkedAt || Date.now(),
+          downloadStatus: 'idle',
+          downloaded: 0,
+          total: 0,
+          progress: 0,
+          notifiedReady: false
+        };
+        renderUpdateCard();
+        if (result.error) {
+          if (!options.silent) {
+            toast({ icon: 'i-alert', title: tt('Could not check for updates'), body: result.error, timeout: 6000 });
+          }
+        } else if (result.available) {
+          if (options.silent && document.hidden && window.arus?.isDesktop && readStore(UPDATE_NOTICE_KEY) !== result.latest) {
+            window.arus.notify(
+              tt('Arus update available'),
+              tt('Version {version} is ready. Open Arus to download it.').replace('{version}', result.latest)
+            );
+          }
+          showUpdateDialog({ force: !options.silent });
+        } else if (!options.silent) {
+          toast({
+            icon: 'i-check',
+            title: tt('Arus is up to date'),
+            body: tt('Version {version} is the latest.').replace('{version}', result.current || state.meta?.version || ''),
+            timeout: 3200
+          });
+        }
+      }
+    } catch (error) {
+      state.update = { ...state.update, status: 'error', error: error.message, errorStage: 'check' };
       renderUpdateCard();
       if (!options.silent) {
-        toast({ icon: 'i-alert', title: 'Could not check for updates', body: err.message, timeout: 6000 });
+        toast({ icon: 'i-alert', title: tt('Could not check for updates'), body: error.message, timeout: 6000 });
       }
-    } finally {
-      if (els.updateCheck) els.updateCheck.disabled = false;
     }
   }
 
@@ -1276,17 +1539,15 @@
     if (state.data?.settings?.checkUpdates === false) return;
     window.setTimeout(() => {
       if (state.data?.settings?.checkUpdates === false) return;
-      if (state.update.status === 'idle') checkForUpdates({ silent: true });
+      if (state.update.status === 'idle') checkForUpdates({ silent: true, forceDialog: true });
     }, 3200);
     window.setInterval(() => {
       if (state.data?.settings?.checkUpdates === false) return;
-      if (state.update.status === 'loading') return;
       checkForUpdates({ silent: true });
     }, UPDATE_INTERVAL_MS);
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState !== 'visible') return;
       if (state.data?.settings?.checkUpdates === false) return;
-      if (state.update.status === 'loading') return;
       if (Date.now() - (state.update.checkedAt || 0) < UPDATE_INTERVAL_MS) return;
       checkForUpdates({ silent: true });
     });
@@ -3360,10 +3621,10 @@
     els.aboutGithub.addEventListener('click', () => openExternal(REPO_URL));
     els.aboutDiscord.addEventListener('click', () => openExternal(DISCORD_URL));
     els.updateCheck.addEventListener('click', () => checkForUpdates({ refresh: true }));
-    els.updateDownload.addEventListener('click', openUpdateRelease);
+    els.updateDownload.addEventListener('click', handleUpdateAction);
     els.updateClose.addEventListener('click', closeUpdateDialog);
     els.updateLater.addEventListener('click', closeUpdateDialog);
-    els.updateGo.addEventListener('click', openUpdateRelease);
+    els.updateGo.addEventListener('click', handleUpdateAction);
     els.extOpenBrowser.addEventListener('click', openExtensionBrowser);
     els.setupOpenBrowser.addEventListener('click', openExtensionBrowser);
     els.setupCopyPath.addEventListener('click', copyExtensionPath);

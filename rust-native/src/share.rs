@@ -19,6 +19,7 @@ use std::fs::{File, Metadata, OpenOptions};
 use std::io::{self, Read, Seek, SeekFrom};
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::path::{Component, Path as FsPath, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, UNIX_EPOCH};
 use tokio::sync::{mpsc, Mutex as AsyncMutex, OwnedSemaphorePermit, Semaphore};
@@ -42,6 +43,7 @@ const FILE_ERROR: &str =
 const FOLDER_ERROR: &str = "The downloads folder is not available for sharing";
 const MAX_RELATIVE_PATH: usize = 1024;
 const MAX_LIST_ENTRIES: usize = 1000;
+const INSTALL_BUSY: &str = "Finish installing the Arus update before sharing.";
 
 #[derive(Clone, Serialize, Deserialize)]
 pub struct LanInterface {
@@ -64,6 +66,12 @@ pub struct ShareStatus {
     lifetime: String,
 }
 
+impl ShareStatus {
+    pub(crate) fn is_active(&self) -> bool {
+        self.enabled
+    }
+}
+
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct StartShare {
@@ -80,9 +88,18 @@ pub struct StartShare {
     pub lifetime: String,
 }
 
-#[derive(Default)]
 pub struct ShareManager {
     running: Arc<AsyncMutex<Option<Running>>>,
+    install_barrier: Arc<AtomicBool>,
+}
+
+impl Default for ShareManager {
+    fn default() -> Self {
+        Self {
+            running: Arc::new(AsyncMutex::new(None)),
+            install_barrier: Arc::new(AtomicBool::new(false)),
+        }
+    }
 }
 
 struct Running {
@@ -111,6 +128,13 @@ impl Running {
 }
 
 impl ShareManager {
+    pub(crate) fn with_install_barrier(install_barrier: Arc<AtomicBool>) -> Self {
+        Self {
+            running: Arc::new(AsyncMutex::new(None)),
+            install_barrier,
+        }
+    }
+
     pub async fn status(&self) -> ShareStatus {
         let interfaces = interfaces().await;
         let mut running = self.running.lock().await;
@@ -136,8 +160,14 @@ impl ShareManager {
         downloads: Vec<Download>,
         download_dir: String,
     ) -> Result<ShareStatus, &'static str> {
+        if self.install_barrier.load(Ordering::Acquire) {
+            return Err(INSTALL_BUSY);
+        }
         // Serialize start/stop, including validation, so a late start cannot undo a stop.
         let mut running = self.running.lock().await;
+        if self.install_barrier.load(Ordering::Acquire) {
+            return Err(INSTALL_BUSY);
+        }
         let available = interfaces().await;
         let interface = verified_interface(&input.address, &available)?;
         let address: Ipv4Addr = interface

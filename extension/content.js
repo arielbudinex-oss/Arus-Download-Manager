@@ -33,6 +33,7 @@
   let lastCountSync = 0;
   let shadowMedia = [];
   const MEDIA_URL = /\.(m3u8|mpd|mp4|webm|mkv|mov|m4v|avi|wmv|flv|mpeg|mpg|3gp|mp3|m4a|aac|flac|ogg|wav|opus|wma|vtt|srt|ass|ssa|ttml|dfxp|sbv)(?:[?#]|$)/i;
+  const protectedPage = isProtectedHost(location.href);
 
   function kindFromUrl(url) {
     if (/\.m3u8(?:[?#]|$)/i.test(url)) return 'hls';
@@ -45,7 +46,7 @@
 
   function isProtectedHost(value) {
     try {
-      const host = new URL(value).hostname.toLowerCase().replace(/^www\./, '');
+      const host = new URL(value).hostname.toLowerCase().replace(/\.+$/, '').replace(/^www\./, '');
       return host === 'youtu.be' || /(^|\.)(youtube\.com|youtube-nocookie\.com|googlevideo\.com)$/.test(host);
     } catch {
       return false;
@@ -53,7 +54,7 @@
   }
 
   function reportMedia(url, kind) {
-    if (!/^https?:/i.test(url) || isProtectedHost(url) || reportedMedia.has(url)) return;
+    if (protectedPage || !/^https?:/i.test(url) || isProtectedHost(url) || reportedMedia.has(url)) return;
     reportedMedia.add(url);
     try {
       chrome.runtime.sendMessage({ type: 'media:add', url, kind: kind || kindFromUrl(url) || null }, () => void chrome.runtime.lastError);
@@ -63,7 +64,7 @@
   }
 
   function scanPageMedia() {
-    if (Date.now() - lastMediaScan < 3000) return;
+    if (protectedPage || Date.now() - lastMediaScan < 3000) return;
     lastMediaScan = Date.now();
     try {
       for (const entry of performance.getEntriesByType('resource')) {
@@ -119,7 +120,7 @@
   }
 
   function syncMediaCount() {
-    if (Date.now() - lastCountSync < 5000) return;
+    if (protectedPage || Date.now() - lastCountSync < 5000) return;
     lastCountSync = Date.now();
     try {
       chrome.runtime.sendMessage({ type: 'media:count' }, (response) => {
@@ -156,22 +157,40 @@
     reportMedia(url, typeof data.kind === 'string' ? data.kind : kindFromUrl(url));
   });
 
-  pingPagehook();
-  try {
-    const mediaObserver = new PerformanceObserver((list) => {
-      for (const entry of list.getEntries()) {
-        const url = entry.name;
-        if (!/^https?:/i.test(url) || !MEDIA_URL.test(url)) continue;
-        reportMedia(url, kindFromUrl(url));
-      }
+  if (!protectedPage) {
+    pingPagehook();
+    try {
+      const mediaObserver = new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) {
+          const url = entry.name;
+          if (!/^https?:/i.test(url) || !MEDIA_URL.test(url)) continue;
+          reportMedia(url, kindFromUrl(url));
+        }
+      });
+      mediaObserver.observe({ type: 'resource', buffered: true });
+    } catch {
+      /* PerformanceObserver is optional */
+    }
+    setTimeout(scanPageMedia, 700);
+    setTimeout(scanPageMedia, 2600);
+    window.addEventListener('load', scanPageMedia, { once: true });
+  } else {
+    let protectedRefreshTimer = 0;
+    const scheduleProtectedRefresh = () => {
+      if (protectedRefreshTimer) return;
+      protectedRefreshTimer = window.setTimeout(() => {
+        protectedRefreshTimer = 0;
+        refresh();
+      }, 80);
+    };
+    new MutationObserver(scheduleProtectedRefresh).observe(document, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['class', 'src', 'style']
     });
-    mediaObserver.observe({ type: 'resource', buffered: true });
-  } catch {
-    /* PerformanceObserver is optional */
+    window.addEventListener('load', refresh, { once: true });
   }
-  setTimeout(scanPageMedia, 700);
-  setTimeout(scanPageMedia, 2600);
-  window.addEventListener('load', scanPageMedia, { once: true });
   document.addEventListener('loadedmetadata', scanPageMedia, true);
 
   const host = document.createElement('div');
@@ -251,7 +270,7 @@
   }
 
   function reportTracks() {
-    if (Date.now() - lastTrackScan < 4000) return;
+    if (protectedPage || Date.now() - lastTrackScan < 4000) return;
     lastTrackScan = Date.now();
     for (const track of document.querySelectorAll('video track[src], audio track[src]')) {
       let url;
@@ -260,7 +279,7 @@
       } catch {
         continue;
       }
-      if (!/^https?:/i.test(url) || reportedTracks.has(url)) continue;
+      if (!/^https?:/i.test(url) || isProtectedHost(url) || reportedTracks.has(url)) continue;
       reportedTracks.add(url);
       try {
         chrome.runtime.sendMessage({ type: 'media:track', url }, () => void chrome.runtime.lastError);
@@ -434,6 +453,13 @@
       autoHiddenVideo = null;
       mediaCount = 0;
       reportedTracks.clear();
+    }
+    if (protectedPage) {
+      if (!overlayEnabled || !siteAllowed || dismissed || state === 'busy') return;
+      const video = bestVideo();
+      if (video && video !== autoHiddenVideo) show(video);
+      else if (!video && !panelHovering && !watchingId) hide();
+      return;
     }
     reportTracks();
     scanPageMedia();
@@ -733,11 +759,13 @@
         if (!hovering) hide();
       }
     });
-    chrome.runtime.sendMessage({ type: 'media:count' }, (response) => {
-      if (chrome.runtime.lastError) return;
-      mediaCount = Number(response?.count) || 0;
-      refresh();
-    });
+    if (!protectedPage) {
+      chrome.runtime.sendMessage({ type: 'media:count' }, (response) => {
+        if (chrome.runtime.lastError) return;
+        mediaCount = Number(response?.count) || 0;
+        refresh();
+      });
+    }
   } catch {
     /* extension context may be gone after a reload */
   }

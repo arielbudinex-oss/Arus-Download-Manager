@@ -317,7 +317,7 @@ impl AppState {
                     .client
                     .get(url)
                     .headers(request_headers(dl, &extra));
-                let mut response = send_cancellable(request, token).await?;
+                let mut response = send_cancellable(&self.client, request, token).await?;
                 if !response.status().is_success() {
                     return Err(RunError::failed(format!(
                         "HTTP {} for {label}",

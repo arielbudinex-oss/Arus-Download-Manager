@@ -98,6 +98,7 @@ pub struct AppState {
     save_pending: AtomicBool,
     extension_seen_at: AtomicU64,
     pub update_cache: Mutex<Option<(u64, Value)>>,
+    pub install_barrier: Arc<AtomicBool>,
 }
 
 pub enum RunError {
@@ -129,12 +130,19 @@ pub async fn sleep_cancellable(ms: u64, token: &CancellationToken) -> Result<(),
 }
 
 pub async fn send_cancellable(
+    client: &reqwest::Client,
     request: reqwest::RequestBuilder,
     token: &CancellationToken,
 ) -> Result<reqwest::Response, RunError> {
+    let request = request
+        .build()
+        .map_err(|error| RunError::Failed(error.to_string()))?;
+    if is_protected_video_host(request.url().host_str().unwrap_or("")) {
+        return Err(RunError::failed(PROTECTED_VIDEO_MESSAGE));
+    }
     tokio::select! {
         _ = token.cancelled() => Err(RunError::Cancelled),
-        result = request.send() => result.map_err(|err| RunError::Failed(err.to_string())),
+        result = client.execute(request) => result.map_err(|err| RunError::Failed(err.to_string())),
     }
 }
 
@@ -246,7 +254,15 @@ impl AppState {
         let (tx, _) = broadcast::channel(32);
         let client = reqwest::Client::builder()
             .user_agent(USER_AGENT)
-            .redirect(reqwest::redirect::Policy::limited(10))
+            .redirect(reqwest::redirect::Policy::custom(|attempt| {
+                if is_protected_video_host(attempt.url().host_str().unwrap_or("")) {
+                    attempt.error(PROTECTED_VIDEO_MESSAGE)
+                } else if attempt.previous().len() >= 10 {
+                    attempt.error("Too many redirects.")
+                } else {
+                    attempt.follow()
+                }
+            }))
             .connect_timeout(Duration::from_secs(20))
             .build()
             .unwrap_or_else(|_| reqwest::Client::new());
@@ -257,9 +273,10 @@ impl AppState {
             .status()
             .map(|status| status.success())
             .unwrap_or(false);
+        let install_barrier = Arc::new(AtomicBool::new(false));
         Arc::new(Self {
             core: Mutex::new(core),
-            share: crate::share::ShareManager::default(),
+            share: crate::share::ShareManager::with_install_barrier(install_barrier.clone()),
             data_dir,
             temp_dir,
             store_path,
@@ -279,6 +296,7 @@ impl AppState {
             save_pending: AtomicBool::new(false),
             extension_seen_at: AtomicU64::new(0),
             update_cache: Mutex::new(None),
+            install_barrier,
         })
     }
 
@@ -596,6 +614,9 @@ impl AppState {
         let mut started = Vec::new();
         {
             let mut core = self.core.lock();
+            if self.install_barrier.load(Ordering::Acquire) {
+                return;
+            }
             let limit = core.settings.max_concurrent.clamp(1, 8) as usize;
             loop {
                 if core.active.len() >= limit || to_start.len() >= 32 {
@@ -973,6 +994,9 @@ impl AppState {
     }
 
     pub fn start_now(self: &Arc<Self>, id: &str) {
+        if self.install_barrier.load(Ordering::Acquire) {
+            return;
+        }
         {
             let mut core = self.core.lock();
             if core.active.contains(id) {

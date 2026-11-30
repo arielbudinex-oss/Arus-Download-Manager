@@ -12,7 +12,10 @@ pub const PROTECTED_VIDEO_MESSAGE: &str =
     "YouTube video streams are protected and cannot be downloaded by Arus. Send a direct video, HLS, or DASH link instead.";
 
 pub fn is_protected_video_host(host: &str) -> bool {
-    let host = host.trim_start_matches("www.").to_ascii_lowercase();
+    let host = host
+        .trim_end_matches('.')
+        .trim_start_matches("www.")
+        .to_ascii_lowercase();
     host == "youtu.be"
         || host == "youtube.com"
         || host.ends_with(".youtube.com")
@@ -676,4 +679,25 @@ pub fn public_download(dl: &Download) -> Value {
         );
     }
     value
+}
+
+#[cfg(test)]
+mod tests {
+    use super::is_protected_video_host;
+
+    #[test]
+    fn protected_hosts_reject_root_dot_variants() {
+        for host in [
+            "youtube.com.",
+            "www.youtube.com..",
+            "m.youtube.com.",
+            "youtube-nocookie.com.",
+            "googlevideo.com.",
+            "youtu.be.",
+        ] {
+            assert!(is_protected_video_host(host), "{host}");
+        }
+        assert!(!is_protected_video_host("notyoutube.com."));
+        assert!(!is_protected_video_host("youtube.com.example."));
+    }
 }

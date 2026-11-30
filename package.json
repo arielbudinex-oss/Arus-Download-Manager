@@ -1,0 +1,21 @@
+{
+  "name": "arus",
+  "productName": "Arus",
+  "version": "1.0.2",
+  "description": "Arus: segmented download manager with a quiet monochrome interface.",
+  "main": "electron/main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "server": "node server/index.js",
+    "test": "node --test test/engine-check.js test/api-check.js test/dash-check.js",
+    "test:engine": "node --test test/engine-check.js test/dash-check.js",
+    "icon": "node scripts/make-icon.js",
+    "pack": "node scripts/pack.js"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.0",
+    "electron": "^45.2.3",
+    "png-to-ico": "^3.0.2"
+  }
+}

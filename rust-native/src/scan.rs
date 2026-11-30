@@ -119,6 +119,9 @@ pub async fn scan_page(state: &AppState, page_url: &str) -> Result<Value, String
         return Err(format!("HTTP {}", response.status().as_u16()));
     }
     let final_url = response.url().to_string();
+    if is_protected_video_host(response.url().host_str().unwrap_or("")) {
+        return Err(PROTECTED_VIDEO_MESSAGE.into());
+    }
     let content_type = response
         .headers()
         .get(reqwest::header::CONTENT_TYPE)
@@ -138,6 +141,14 @@ pub async fn scan_page(state: &AppState, page_url: &str) -> Result<Value, String
             Err(_) => return,
         };
         if !(absolute.starts_with("http://") || absolute.starts_with("https://")) {
+            return;
+        }
+        if Url::parse(&absolute)
+            .ok()
+            .and_then(|url| url.host_str().map(str::to_string))
+            .map(|host| is_protected_video_host(&host))
+            .unwrap_or(false)
+        {
             return;
         }
         let Some((kind, media, label)) = describe(&absolute) else {

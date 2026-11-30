@@ -69,7 +69,7 @@ function isSegmentUrl(url) {
 
 function isProtectedVideoUrl(value) {
   try {
-    const host = new URL(value).hostname.toLowerCase().replace(/^www\./, '');
+    const host = new URL(value).hostname.toLowerCase().replace(/\.+$/, '').replace(/^www\./, '');
     return (
       host === 'youtu.be' ||
       host === 'youtube.com' ||
@@ -253,6 +253,8 @@ function handleHeaders(details) {
   if (details.method && details.method !== 'GET') return;
   if (details.statusCode !== undefined && details.statusCode !== 200 && details.statusCode !== 206) return;
   if (isProtectedVideoUrl(details.url)) return;
+  const pageUrl = details.documentUrl || pageByTab.get(details.tabId);
+  if (pageUrl && isProtectedVideoUrl(pageUrl)) return;
 
   const contentType = headerValue(details.responseHeaders, 'content-type');
   const contentRange = headerValue(details.responseHeaders, 'content-range');
@@ -305,13 +307,25 @@ chrome.webRequest.onHeadersReceived.addListener(handleHeaders, {
 }, ['responseHeaders']);
 
 const PAGEHOOK_ID = 'arus-pagehook';
+const PAGEHOOK_VERSION = 2;
 
 function pagehookScript() {
   return {
     id: PAGEHOOK_ID,
     js: ['pagehook.js'],
     matches: ['http://*/*', 'https://*/*'],
-    excludeMatches: ['http://127.0.0.1/*', 'http://localhost/*'],
+    excludeMatches: [
+      'http://127.0.0.1/*',
+      'http://localhost/*',
+      '*://youtube.com/*',
+      '*://*.youtube.com/*',
+      '*://youtu.be/*',
+      '*://*.youtu.be/*',
+      '*://youtube-nocookie.com/*',
+      '*://*.youtube-nocookie.com/*',
+      '*://googlevideo.com/*',
+      '*://*.googlevideo.com/*'
+    ],
     allFrames: true,
     runAt: 'document_start',
     world: 'MAIN',
@@ -322,9 +336,18 @@ function pagehookScript() {
 async function ensurePagehook() {
   if (!chrome.scripting?.registerContentScripts) return;
   try {
-    const existing = await chrome.scripting.getRegisteredContentScripts({ ids: [PAGEHOOK_ID] });
-    if (existing && existing.length) return;
+    const stored = await chrome.storage.local.get({ pagehookVersion: 0 });
+    if (stored.pagehookVersion === PAGEHOOK_VERSION) {
+      const existing = await chrome.scripting.getRegisteredContentScripts({ ids: [PAGEHOOK_ID] });
+      if (existing && existing.length) return;
+    }
+    try {
+      await chrome.scripting.unregisterContentScripts({ ids: [PAGEHOOK_ID] });
+    } catch {
+      /* not registered */
+    }
     await chrome.scripting.registerContentScripts([pagehookScript()]);
+    await chrome.storage.local.set({ pagehookVersion: PAGEHOOK_VERSION });
   } catch {
     try {
       await chrome.scripting.unregisterContentScripts({ ids: [PAGEHOOK_ID] });
@@ -333,6 +356,7 @@ async function ensurePagehook() {
     }
     try {
       await chrome.scripting.registerContentScripts([pagehookScript()]);
+      await chrome.storage.local.set({ pagehookVersion: PAGEHOOK_VERSION });
     } catch {
       /* host access may be withheld */
     }
@@ -422,6 +446,23 @@ function basename(value) {
 }
 
 const recentTakeovers = new Map();
+const takeoverInFlight = new Map();
+const takeoverUrls = new Set();
+
+async function reportTakeoverError(tabId, url, error) {
+  const message = String(error?.message || error || 'Arus could not take over this download.');
+  try {
+    await chrome.storage.local.set({ takeoverError: { message, url, tabId, at: Date.now() } });
+  } catch {
+    /* storage may be unavailable */
+  }
+  flashBadge(tabId, '!');
+  try {
+    await chrome.action.setTitle({ tabId, title: `Arus Capture: ${message}` });
+  } catch {
+    /* tab may be gone */
+  }
+}
 
 function downloadFilename(item) {
   const direct = basename(item.filename);
@@ -434,8 +475,8 @@ function downloadFilename(item) {
 }
 
 async function takeOverDownload(item) {
-  if (!item || item.byExtensionId) return;
-  if (item.state && item.state !== 'in_progress') return;
+  if (!item || item.byExtensionId || !Number.isInteger(item.id)) return;
+  if (item.state && !['in_progress', 'paused'].includes(item.state)) return;
   const url = item.finalUrl || item.url || '';
   if (!/^https?:/i.test(url)) return;
   let parsed;
@@ -444,8 +485,7 @@ async function takeOverDownload(item) {
   } catch {
     return;
   }
-  if (isLoopbackHost(parsed.hostname)) return;
-  if (isProtectedVideoUrl(url)) return;
+  if (isLoopbackHost(parsed.hostname) || isProtectedVideoUrl(url)) return;
   const { takeover } = await getPrefs();
   if (!takeover) return;
 
@@ -453,12 +493,8 @@ async function takeOverDownload(item) {
   for (const [recent, at] of recentTakeovers) {
     if (now - at > 8000) recentTakeovers.delete(recent);
   }
-  if (recentTakeovers.has(url)) return;
-  recentTakeovers.set(url, now);
-
-  const base = await findServer();
-  if (!base) return;
-  if (url.startsWith(base)) return;
+  if (recentTakeovers.has(url) || takeoverUrls.has(url)) return;
+  takeoverUrls.add(url);
 
   let paused = false;
   try {
@@ -468,10 +504,24 @@ async function takeOverDownload(item) {
     /* some downloads cannot be paused; capture first anyway */
   }
 
-  const filename = downloadFilename(item);
   try {
+    const base = await findServer();
+    if (!base) throw new Error('Arus is not running. Start the app, then try again.');
+    if (url.startsWith(base)) {
+      if (paused) {
+        try {
+          await chrome.downloads.resume(item.id);
+        } catch {
+          /* already gone */
+        }
+      }
+      return;
+    }
+
+    const filename = downloadFilename(item);
     await captureUrl({
       url,
+      base,
       pageUrl: item.referrer || null,
       filename: filename || undefined,
       kind:
@@ -480,13 +530,19 @@ async function takeOverDownload(item) {
         classifyFilename(filename)?.kind,
       tabId: item.tabId
     });
+    recentTakeovers.set(url, Date.now());
+    try {
+      await chrome.storage.local.remove('takeoverError');
+    } catch {
+      /* storage may be unavailable */
+    }
     try {
       await chrome.downloads.cancel(item.id);
       await chrome.downloads.erase({ id: item.id });
     } catch {
       /* already gone */
     }
-  } catch {
+  } catch (error) {
     if (paused) {
       try {
         await chrome.downloads.resume(item.id);
@@ -494,12 +550,38 @@ async function takeOverDownload(item) {
         /* the browser may have cancelled it */
       }
     }
+    await reportTakeoverError(item.tabId, url, error);
+  } finally {
+    takeoverUrls.delete(url);
   }
+}
+
+function requestTakeover(item) {
+  if (!item || !Number.isInteger(item.id)) return Promise.resolve();
+  const existing = takeoverInFlight.get(item.id);
+  if (existing) return existing;
+  const task = takeOverDownload(item)
+    .catch((error) => reportTakeoverError(item.tabId, item.finalUrl || item.url, error))
+    .finally(() => {
+      if (takeoverInFlight.get(item.id) === task) takeoverInFlight.delete(item.id);
+    });
+  takeoverInFlight.set(item.id, task);
+  return task;
 }
 
 if (chrome.downloads?.onCreated) {
   chrome.downloads.onCreated.addListener((item) => {
-    takeOverDownload(item).catch(() => {});
+    requestTakeover(item);
+  });
+}
+
+if (chrome.downloads?.onChanged) {
+  chrome.downloads.onChanged.addListener((id, change) => {
+    if (!change.finalUrl && change.state?.current !== 'in_progress') return;
+    chrome.downloads.search({ id }, (items) => {
+      if (chrome.runtime.lastError || !items?.[0]) return;
+      requestTakeover(items[0]);
+    });
   });
 }
 
@@ -526,7 +608,8 @@ async function grabMediaFromTab(tab) {
   }
   try {
     await captureUrl({ url: picked.url, pageUrl: tab.url || null, tabId: tab.id, kind: picked.kind });
-  } catch {
+  } catch (error) {
+    reportTakeoverError(tab.id, picked.url, error);
     flashBadge(tab.id, '!');
   }
 }
@@ -549,7 +632,7 @@ async function cookieHeader(url) {
   }
 }
 
-async function captureUrl({ url, pageUrl, tabId, filename, kind }) {
+async function captureUrl({ url, pageUrl, tabId, filename, kind, base }) {
   let parsed;
   try {
     parsed = new URL(url);
@@ -563,8 +646,8 @@ async function captureUrl({ url, pageUrl, tabId, filename, kind }) {
     throw new Error('YouTube video streams are protected and cannot be downloaded by Arus. Send a direct video, HLS, or DASH link instead.');
   }
 
-  const base = await findServer();
-  if (!base) throw new Error('Arus is not running. Start the app, then try again.');
+  const server = base || await findServer();
+  if (!server) throw new Error('Arus is not running. Start the app, then try again.');
 
   const cookie = await cookieHeader(url);
   const payload = {
@@ -578,20 +661,32 @@ async function captureUrl({ url, pageUrl, tabId, filename, kind }) {
     userAgent: navigator.userAgent
   };
 
-  const res = await fetch(`${base}/api/capture`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload)
-  });
-  let data = null;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 20000);
   try {
-    data = await res.json();
-  } catch {
-    data = null;
+    const res = await fetch(`${server}/api/capture`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      signal: controller.signal
+    });
+    let data = null;
+    try {
+      data = await res.json();
+    } catch {
+      data = null;
+    }
+    if (!res.ok) throw new Error(data?.error || `Arus rejected the request (${res.status}).`);
+    await flashBadge(tabId, '✓');
+    return { ok: true, download: data, base: server };
+  } catch (error) {
+    if (controller.signal.aborted) {
+      throw new Error('Arus did not respond in time. Start or restart Arus, then try again.');
+    }
+    throw error;
+  } finally {
+    clearTimeout(timer);
   }
-  if (!res.ok) throw new Error(data?.error || `Arus rejected the request (${res.status}).`);
-  await flashBadge(tabId, '✓');
-  return { ok: true, download: data, base };
 }
 
 if (chrome.contextMenus?.onClicked) {
@@ -607,8 +702,8 @@ if (chrome.contextMenus?.onClicked) {
         tabId: tab?.id,
         kind: classify(target)?.kind
       });
-    } catch {
-      flashBadge(tab?.id, '!');
+    } catch (error) {
+      reportTakeoverError(tab?.id, target, error);
     }
   });
 }
@@ -627,6 +722,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     }
     if (message.type === 'media:track') {
       const tabId = sender.tab?.id;
+      const pageUrl = sender.tab?.url || pageByTab.get(tabId);
+      if (pageUrl && isProtectedVideoUrl(pageUrl)) return { ok: false };
       const url = typeof message.url === 'string' ? message.url : '';
       if (Number.isInteger(tabId) && /^https?:/i.test(url)) {
         await addMedia(tabId, buildItem(url, { kind: 'file', media: 'subtitle', label: 'Subtitles' }));
@@ -636,6 +733,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     }
     if (message.type === 'media:add') {
       const tabId = sender.tab?.id;
+      const pageUrl = sender.tab?.url || pageByTab.get(tabId);
+      if (pageUrl && isProtectedVideoUrl(pageUrl)) return { ok: false };
       const url = typeof message.url === 'string' ? message.url : '';
       if (!Number.isInteger(tabId) || !/^https?:/i.test(url)) return { ok: false };
       const info = infoFromKind(message.kind) || classify(url);
@@ -668,6 +767,9 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       const tabId = sender.tab?.id;
       const pageUrl = message.pageUrl || sender.tab?.url || null;
       const url = typeof message.url === 'string' ? message.url : '';
+      if (pageUrl && isProtectedVideoUrl(pageUrl)) {
+        throw new Error('YouTube video streams are protected and cannot be downloaded by Arus. Send a direct video, HLS, or DASH link instead.');
+      }
       if (/^https?:/i.test(url)) {
         return captureUrl({
           url,

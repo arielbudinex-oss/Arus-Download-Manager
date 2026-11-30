@@ -98,7 +98,7 @@ impl AppState {
             .client
             .head(&dl.url)
             .headers(request_headers(dl, &[]));
-        match send_cancellable(head_request, token).await {
+        match send_cancellable(&self.client, head_request, token).await {
             Ok(response) if response.status().is_success() => {
                 meta.final_url = response.url().to_string();
                 meta.size = header_u64(&response, reqwest::header::CONTENT_LENGTH);
@@ -120,7 +120,7 @@ impl AppState {
                 .client
                 .get(&dl.url)
                 .headers(request_headers(dl, &[("range", "bytes=0-0".into())]));
-            let response = send_cancellable(request, token).await?;
+            let response = send_cancellable(&self.client, request, token).await?;
             let status = response.status();
             if status.as_u16() == 206 {
                 if let Some(range) = header_string(&response, reqwest::header::CONTENT_RANGE) {
@@ -332,7 +332,7 @@ impl AppState {
             .client
             .get(&url)
             .headers(request_headers(dl, &[("range", range)]));
-        let mut response = send_cancellable(request, token).await?;
+        let mut response = send_cancellable(&self.client, request, token).await?;
         if response.status().as_u16() != 206 {
             return Err(RunError::failed(format!(
                 "Server returned {} for a range request",
@@ -372,7 +372,7 @@ impl AppState {
         let dl = self.get_download(id).ok_or(RunError::Cancelled)?;
         let url = dl.final_url.clone().unwrap_or_else(|| dl.url.clone());
         let request = self.client.get(&url).headers(request_headers(&dl, &[]));
-        let mut response = send_cancellable(request, &token).await?;
+        let mut response = send_cancellable(&self.client, request, &token).await?;
         if !response.status().is_success() {
             return Err(RunError::failed(format!(
                 "HTTP {}",

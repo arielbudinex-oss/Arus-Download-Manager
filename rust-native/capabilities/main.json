@@ -11,6 +11,10 @@
     "allow-pick-folder",
     "allow-notify",
     "allow-launch-at-login",
-    "allow-sync-settings"
+    "allow-sync-settings",
+    "allow-check-app-update",
+    "allow-download-app-update",
+    "allow-app-update-progress",
+    "allow-install-app-update"
   ]
 }

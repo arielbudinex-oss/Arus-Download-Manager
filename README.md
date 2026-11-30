@@ -8,6 +8,8 @@ Download manager untuk Windows. Dibangun dengan Rust dan Tauri, memakai WebView2
 
 Installer terbaru ada di halaman [Releases](https://github.com/arielbudinex-oss/Arus-Download-Manager/releases/latest). Untuk Windows 10 dan 11, 64-bit. Tidak perlu akun.
 
+Sejak 1.1.3, Arus memeriksa rilis, mengunduh paket pembaruan bertanda tangan di latar belakang, dan menerapkannya langsung lewat **Restart & update**. Tidak ada installer yang dijalankan. Pembaruan menunggu sampai tidak ada unduhan aktif atau berbagi LAN. Versi 1.1.2 dan lebih lama tetap perlu installer 1.1.3 sekali untuk mendapatkan updater.
+
 Situs: https://arus.xinet.id/
 
 ## Fitur
@@ -20,8 +22,9 @@ Situs: https://arus.xinet.id/
 - Clipboard watch: salin satu tautan, Arus menawarkan untuk mengunduhnya.
 - Ekstensi Chromium untuk menangkap media dan menggantikan unduhan browser, dengan panduan sekali jalan saat Arus pertama dibuka.
 - Tray, notifikasi, dan popup progres yang singkat.
-- Berbagi folder Downloads lewat Wi-Fi lokal. Buka tautan atau QR dari HP atau laptop, jelajahi subfolder, lihat foto, putar video, dan simpan file ke perangkat itu. Masa akses 1 jam sampai tanpa batas, kata sandi opsional, dan bisa dihentikan dari PC.
-- Pengecekan rilis di GitHub yang bisa dimatikan, plus dukungan QRIS di dalam aplikasi.
+- Berbagi folder pilihan lewat Wi-Fi lokal. Pilih folder di panel Share to a device, lalu buka tautan atau QR dari HP atau laptop untuk menjelajahi subfolder, melihat foto, memutar video, dan menyimpan file ke perangkat itu. Masa akses 1 jam sampai tanpa batas, kata sandi opsional, dan bisa dihentikan dari PC.
+- Pemeriksaan rilis dan updater bertanda tangan. Paket baru diunduh otomatis, diverifikasi, lalu diterapkan langsung dari dalam aplikasi tanpa installer dan tanpa unduhan manual.
+- Dukungan QRIS opsional di dalam aplikasi.
 - Laporan bug manual dari Settings, About. Log terakhir ikut dikirim setelah link, path folder, dan token URL dibersihkan. Tidak ada laporan otomatis.
 - Tanpa telemetri otomatis, tanpa iklan, tanpa langganan.
 
@@ -33,7 +36,7 @@ Angka dari rilis 1.1.0 di Windows 11:
 
 | Aspek | Arus |
 | --- | --- |
-| Installer | 4,1 MB |
+| Installer | 5,2 MB |
 | RAM saat idle | sekitar 19 MB |
 | Runtime | Rust + WebView2 |
 | Telemetri otomatis | tidak ada |
@@ -52,7 +55,7 @@ Ekstensi menghubungi Arus di `127.0.0.1:4477`. Kalau Arus belum berjalan, eksten
 
 ## Berbagi folder lewat Wi-Fi lokal
 
-Buka Share to a device dari sidebar, pilih masa akses 1 jam, 8 jam, 24 jam, atau tanpa batas, lalu pindai QR dari perangkat lain. Perangkat itu membuka folder Downloads di browser dan bisa menelusuri subfolder, melihat foto, memutar video, dan menyimpan file ke dirinya sendiri. Berbagi bersifat baca saja dan berhenti saat kamu menekan Stop atau menutup Arus.
+Buka Share to a device dari sidebar, pilih folder yang ingin dibagikan, lalu pilih masa akses 1 jam, 8 jam, 24 jam, atau tanpa batas. Pindai QR dari perangkat lain. Perangkat itu membuka folder terpilih di browser dan bisa menelusuri subfolder, melihat foto, memutar video, dan menyimpan file ke dirinya sendiri. Berbagi bersifat baca saja dan berhenti saat kamu menekan Stop atau menutup Arus.
 
 Server hanya mendengarkan di alamat IPv4 privat, memakai token acak 256-bit, dan memeriksa Host serta Origin pada setiap permintaan. Path file dikunci ke folder yang dibagikan, symlink ditolak, dan file tersembunyi tidak ditampilkan. Koneksi memakai HTTP tanpa enkripsi, jadi pakai hanya di jaringan yang kamu percaya. Jangan bagikan tautannya ke orang lain.
 
@@ -71,7 +74,9 @@ Jalankan dari folder `rust-native`:
 npx @tauri-apps/cli build --bundles nsis
 ```
 
-Installer muncul di `rust-native/target/release/bundle/nsis/`. Folder `public/`, `assets/`, dan `extension/` ikut dibundel sebagai resource karena aplikasi menyajikannya lewat server lokal.
+Build rilis memerlukan `TAURI_SIGNING_PRIVATE_KEY` dan `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` untuk menandatangani paket pembaruan ZIP. Simpan private key di luar repositori; public key yang cocok tersimpan di `rust-native/tauri.conf.json`. Paket ZIP berisi `arus-native.exe`, `public/`, `assets/`, dan `extension/`, ditandatangani dengan Tauri signer, lalu dipasang langsung oleh Arus tanpa installer.
+
+Installer muncul di `rust-native/target/release/bundle/nsis/`. Folder `public/`, `assets/`, dan `extension/` ikut dibundel sebagai resource karena aplikasi menyajikannya lewat server lokal. Installer hanya dipakai untuk pemasangan pertama; pembaruan berikutnya memakai paket ZIP bertanda tangan.
 
 Untuk menjalankan versi development:
 
@@ -97,7 +102,7 @@ Tidak ada laporan yang dikirim tanpa tindakan pengguna.
 - Khusus Windows 10/11 64-bit.
 - YouTube dan stream yang dilindungi tidak didukung. Arus tidak mengekstrak signature atau memotong proteksi situs.
 - Penggabungan HLS/DASH membutuhkan ffmpeg di PATH. Kalau tidak ada, Arus memberi tahu saat dibutuhkan.
-- Installer belum ditandatangani dengan sertifikat code signing, jadi Windows SmartScreen bisa menampilkan peringatan saat pertama kali dibuka.
+- Installer belum ditandatangani dengan sertifikat code signing, jadi Windows SmartScreen bisa menampilkan peringatan saat pertama kali dibuka. Tanda tangan pembaruan pada paket ZIP berbeda dari Authenticode; tanda tangan itu memverifikasi paket pembaruan, bukan penerbit installer.
 
 ## Dukung pengembangan
 

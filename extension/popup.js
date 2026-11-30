@@ -80,7 +80,7 @@ function hostname(value) {
 
 function isProtectedPage(value) {
   try {
-    const host = new URL(value).hostname.toLowerCase().replace(/^www\./, '');
+    const host = new URL(value).hostname.toLowerCase().replace(/\.+$/, '').replace(/^www\./, '');
     return host === 'youtu.be' || /(^|\.)(youtube\.com|youtube-nocookie\.com|googlevideo\.com)$/.test(host);
   } catch {
     return false;
@@ -256,11 +256,15 @@ function updateSiteToggle() {
 
 function loadPrefs() {
   siteHost = hostname(currentTab?.url || '');
-  chrome.storage.local.get({ takeover: true, overlay: true, siteOverlay: {} }, (stored) => {
+  chrome.storage.local.get({ takeover: true, overlay: true, siteOverlay: {}, takeoverError: null }, (stored) => {
     els.optTakeover.checked = stored.takeover !== false;
     els.optOverlay.checked = stored.overlay !== false;
     siteOverlay = stored.siteOverlay && typeof stored.siteOverlay === 'object' ? stored.siteOverlay : {};
     updateSiteToggle();
+    const error = stored.takeoverError;
+    if (error?.message && Date.now() - Number(error.at || 0) < 120000) {
+      setStatus(`Download not captured: ${error.message}`, 'error');
+    }
   });
 }
 
@@ -335,6 +339,10 @@ function init() {
   });
 
   chrome.storage.onChanged.addListener((changes, area) => {
+    if (area === 'local' && changes.takeoverError?.newValue?.message) {
+      setStatus(`Download not captured: ${changes.takeoverError.newValue.message}`, 'error');
+      return;
+    }
     if (area !== 'session' || !currentTab) return;
     if (changes[`media:${currentTab.id}`]) refresh();
   });
