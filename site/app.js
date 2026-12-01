@@ -24,6 +24,7 @@
     if (nav) nav.classList.toggle('is-scrolled', window.scrollY > 8);
   }
   window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
   onScroll();
 
   var menuBtn = $('#menu-btn');
@@ -46,6 +47,19 @@
     });
   }
 
+  /* ------------------------------------------------------------- ticker */
+
+  var ticker = $('.ticker');
+  var tickerToggle = $('#ticker-toggle');
+  if (ticker && tickerToggle) {
+    tickerToggle.addEventListener('click', function () {
+      var paused = ticker.classList.toggle('is-paused');
+      var label = tr(paused ? 'Lanjut' : 'Jeda');
+      tickerToggle.setAttribute('aria-label', label);
+      tickerToggle.querySelector('span').textContent = label;
+    });
+  }
+
   /* ------------------------------------------------------------- reveal */
 
   var revealEls = $$('.reveal');
@@ -61,6 +75,23 @@
       });
     }, { threshold: 0.12, rootMargin: '0px 0px -36px' });
     revealEls.forEach(function (el) { revealObserver.observe(el); });
+  }
+
+  var guideSteps = $$('.guide-step');
+  var guideLinks = $$('.guide-nav > a');
+  if (guideSteps.length && guideLinks.length && 'IntersectionObserver' in window) {
+    var guideSpy = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        guideLinks.forEach(function (link) {
+          var active = link.getAttribute('href') === '#' + entry.target.id;
+          link.classList.toggle('is-active', active);
+          if (active) link.setAttribute('aria-current', 'location');
+          else link.removeAttribute('aria-current');
+        });
+      });
+    }, { rootMargin: '-24% 0px -62% 0px', threshold: 0 });
+    guideSteps.forEach(function (step) { guideSpy.observe(step); });
   }
 
   /* ------------------------------------------------------- motion lifecycle */

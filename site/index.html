@@ -38,7 +38,7 @@
 }
 </script>
 </head>
-<body>
+<body class="page-home">
 <a class="skip" href="#main">Langsung ke konten</a>
 
 <header class="nav" id="top">
@@ -83,11 +83,15 @@
 
 <main id="main">
   <section class="hero">
+    <div class="hero-aura" aria-hidden="true">
+      <span class="aura aura--blue"></span>
+      <span class="aura aura--amber"></span>
+      <span class="hero-grid-lines"></span>
+    </div>
     <div class="wrap hero-top">
-      <p class="hero-kicker reveal"><span>Download manager</span><span class="hero-kicker-sep" aria-hidden="true">/</span><span>Windows 10/11 · 64-bit</span></p>
       <h1 class="hero-title">
         <span class="line"><span class="line-inner hero-mark">File besar,</span></span>
-        <span class="line line--dim"><span class="line-inner">tanpa bikin PC berat.</span></span>
+        <span class="line line--dim"><span class="line-inner hero-shine">tanpa bikin PC berat.</span></span>
       </h1>
     </div>
 
@@ -95,7 +99,7 @@
       <div class="hero-copy">
         <p class="lede reveal" style="--d:.34s">Arus membagi satu file jadi beberapa bagian, mengunduhnya bersamaan, dan menulis tiap bagian langsung ke disk. Installer 5,2 MB karena antarmukanya memakai WebView2 yang sudah terpasang di Windows, bukan browser bawaan sendiri.</p>
         <div class="hero-actions reveal" style="--d:.4s">
-          <a class="btn btn-primary btn-lg magnetic" href="https://github.com/arielbudinex-oss/Arus-Download-Manager/releases/latest/download/Arus_1.1.5_x64-setup.exe" data-download>
+          <a class="btn btn-primary btn-lg magnetic beam" href="https://github.com/arielbudinex-oss/Arus-Download-Manager/releases/latest/download/Arus_1.1.5_x64-setup.exe" data-download>
             <span class="magnetic-inner">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10.5M7.8 10.3 12 14.5l4.2-4.2M5 19h14"/></svg>
               <span class="btn-label">Unduh untuk Windows</span>
@@ -160,6 +164,34 @@
       </dl>
     </div>
   </section>
+
+  <div class="ticker">
+    <div class="ticker-track" aria-hidden="true">
+      <div class="ticker-group">
+        <span>Rust engine</span><i class="ticker-dot"></i>
+        <span>1–32 connections</span><i class="ticker-dot"></i>
+        <span>HLS · DASH</span><i class="ticker-dot"></i>
+        <span>SHA-256</span><i class="ticker-dot"></i>
+        <span>LAN share</span><i class="ticker-dot"></i>
+        <span>Tray mode</span><i class="ticker-dot"></i>
+        <span>WebView2</span><i class="ticker-dot"></i>
+        <span>MIT license</span><i class="ticker-dot"></i>
+      </div>
+      <div class="ticker-group">
+        <span>Rust engine</span><i class="ticker-dot"></i>
+        <span>1–32 connections</span><i class="ticker-dot"></i>
+        <span>HLS · DASH</span><i class="ticker-dot"></i>
+        <span>SHA-256</span><i class="ticker-dot"></i>
+        <span>LAN share</span><i class="ticker-dot"></i>
+        <span>Tray mode</span><i class="ticker-dot"></i>
+        <span>WebView2</span><i class="ticker-dot"></i>
+        <span>MIT license</span><i class="ticker-dot"></i>
+      </div>
+    </div>
+    <button class="ticker-toggle" id="ticker-toggle" type="button" aria-label="Jeda">
+      <span>Jeda</span>
+    </button>
+  </div>
 
   <section id="baru" class="section wrap news" aria-labelledby="news-title">
     <header class="section-head split reveal">
@@ -752,7 +784,7 @@
       </div>
       <div class="closing-side">
         <div class="closing-actions">
-          <a class="btn btn-primary btn-lg magnetic" href="https://github.com/arielbudinex-oss/Arus-Download-Manager/releases/latest/download/Arus_1.1.5_x64-setup.exe" data-download>
+          <a class="btn btn-primary btn-lg magnetic beam" href="https://github.com/arielbudinex-oss/Arus-Download-Manager/releases/latest/download/Arus_1.1.5_x64-setup.exe" data-download>
             <span class="magnetic-inner">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10.5M7.8 10.3 12 14.5l4.2-4.2M5 19h14"/></svg>
               <span class="btn-label">Unduh Arus 1.1.5</span>
@@ -768,6 +800,7 @@
 </main>
 
 <footer class="footer">
+  <span class="footer-mark" aria-hidden="true">Arus</span>
   <div class="wrap footer-grid">
     <div class="footer-brand">
       <a class="brand" href="#top" aria-label="Arus">

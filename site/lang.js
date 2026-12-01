@@ -190,6 +190,8 @@
     'Yang lain tetap jalan.': 'The others keep going.',
     'Empat koneksi mengambil bagian berbeda dari file yang sama. Setiap bagian langsung ditulis ke posisinya di disk, tanpa menunggu koneksi lain.': 'Four connections fetch different parts of the same file. Each part writes straight to its position on disk, without waiting for the other connections.',
     'Jalankan simulasi': 'Run simulation',
+    'Jeda': 'Pause',
+    'Lanjut': 'Resume',
     'Jeda simulasi': 'Pause simulation',
     'Lanjutkan simulasi': 'Resume simulation',
     'Ulangi simulasi': 'Replay simulation',
