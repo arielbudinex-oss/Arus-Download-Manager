@@ -1,8 +1,10 @@
+use std::path::{Path, PathBuf};
 use std::sync::atomic::Ordering;
 use std::time::Duration;
 
 use parking_lot::Mutex;
 use serde::Serialize;
+use sha2::{Digest, Sha256};
 use std::sync::Arc;
 use tauri::{AppHandle, State};
 use tauri_plugin_updater::{Update, UpdaterExt};
@@ -24,11 +26,12 @@ pub enum UpdateStatus {
     Error,
 }
 
-#[derive(Clone, Copy, Debug, Serialize)]
+#[derive(Clone, Debug, Default, Serialize)]
 pub struct UpdateProgress {
     pub status: UpdateStatus,
     pub downloaded: u64,
     pub total: u64,
+    pub fingerprint: Option<String>,
 }
 
 #[derive(Debug, Serialize)]
@@ -57,6 +60,47 @@ struct UpdateInner {
     status: UpdateStatus,
     downloaded: u64,
     total: u64,
+    fingerprint: Option<String>,
+}
+
+fn fingerprint(bytes: &[u8]) -> String {
+    hex::encode(Sha256::digest(bytes))
+}
+
+fn cache_file(data_dir: &Path, version: &str) -> PathBuf {
+    let safe: String = version
+        .chars()
+        .filter(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '+'))
+        .collect();
+    data_dir.join("updates").join(format!("{safe}.zip"))
+}
+
+fn load_cached(data_dir: &Path, update: &Update) -> Option<Vec<u8>> {
+    let path = cache_file(data_dir, &update.version);
+    let bytes = std::fs::read(&path).ok()?;
+    if update.verify(&bytes).is_ok() {
+        Some(bytes)
+    } else {
+        let _ = std::fs::remove_file(path);
+        None
+    }
+}
+
+fn store_cached(data_dir: &Path, version: &str, bytes: &[u8]) -> Result<(), String> {
+    let path = cache_file(data_dir, version);
+    let parent = path.parent().ok_or_else(|| "Invalid update cache path.".to_string())?;
+    std::fs::create_dir_all(parent).map_err(|error| error.to_string())?;
+    let temp = path.with_extension("zip.part");
+    std::fs::write(&temp, bytes).map_err(|error| error.to_string())?;
+    std::fs::rename(&temp, &path).map_err(|error| error.to_string())?;
+    if let Ok(entries) = std::fs::read_dir(parent) {
+        for entry in entries.flatten() {
+            if entry.path() != path {
+                let _ = std::fs::remove_file(entry.path());
+            }
+        }
+    }
+    Ok(())
 }
 
 #[derive(Default)]
@@ -92,11 +136,37 @@ impl UpdateState {
             status: inner.status,
             downloaded: inner.downloaded,
             total: inner.total,
+            fingerprint: inner.fingerprint.clone(),
         }
     }
 
     fn set_status(&self, status: UpdateStatus) {
         self.inner.lock().status = status;
+    }
+
+    fn clear(&self) {
+        let mut inner = self.inner.lock();
+        inner.bytes = None;
+        inner.downloaded = 0;
+        inner.total = 0;
+        inner.fingerprint = None;
+    }
+
+    fn set_ready(&self, bytes: Vec<u8>) -> UpdateProgress {
+        let mut inner = self.inner.lock();
+        inner.downloaded = bytes.len() as u64;
+        if inner.total == 0 {
+            inner.total = inner.downloaded;
+        }
+        inner.fingerprint = Some(fingerprint(&bytes));
+        inner.bytes = Some(bytes);
+        inner.status = UpdateStatus::Ready;
+        UpdateProgress {
+            status: inner.status,
+            downloaded: inner.downloaded,
+            total: inner.total,
+            fingerprint: inner.fingerprint.clone(),
+        }
     }
 }
 
@@ -131,21 +201,15 @@ pub async fn check_app_update(
     match result {
         Ok(Some(update)) => {
             let info = UpdateInfo::from_update(&update);
-            let mut inner = state.inner.lock();
-            inner.pending = Some(update);
-            inner.bytes = None;
-            inner.downloaded = 0;
-            inner.total = 0;
-            inner.status = UpdateStatus::Idle;
+            state.clear();
+            state.inner.lock().pending = Some(update);
+            state.set_status(UpdateStatus::Idle);
             Ok(info)
         }
         Ok(None) => {
-            let mut inner = state.inner.lock();
-            inner.pending = None;
-            inner.bytes = None;
-            inner.downloaded = 0;
-            inner.total = 0;
-            inner.status = UpdateStatus::Idle;
+            state.clear();
+            state.inner.lock().pending = None;
+            state.set_status(UpdateStatus::Idle);
             Ok(UpdateInfo {
                 available: false,
                 current: current.clone(),
@@ -162,6 +226,7 @@ pub async fn check_app_update(
 
 #[tauri::command]
 pub async fn download_app_update(
+    backend: State<'_, Backend>,
     state: State<'_, UpdateState>,
 ) -> Result<UpdateProgress, String> {
     let _operation = state.operation.lock().await;
@@ -172,6 +237,7 @@ pub async fn download_app_update(
                 status: UpdateStatus::Ready,
                 downloaded: inner.downloaded,
                 total: inner.total,
+                fingerprint: inner.fingerprint.clone(),
             });
         }
         inner
@@ -180,6 +246,10 @@ pub async fn download_app_update(
             .ok_or_else(|| "No update is available to download.".to_string())?
     };
 
+    if let Some(bytes) = load_cached(&backend.state.data_dir, &update) {
+        return Ok(state.set_ready(bytes));
+    }
+
     update.timeout = Some(Duration::from_secs(120));
     let progress_state = state.inner.clone();
     {
@@ -187,6 +257,7 @@ pub async fn download_app_update(
         inner.status = UpdateStatus::Downloading;
         inner.downloaded = 0;
         inner.total = 0;
+        inner.fingerprint = None;
     }
 
     let result = update
@@ -204,18 +275,10 @@ pub async fn download_app_update(
 
     match result {
         Ok(bytes) => {
-            let mut inner = state.inner.lock();
-            inner.downloaded = bytes.len() as u64;
-            if inner.total == 0 {
-                inner.total = inner.downloaded;
+            if let Err(error) = store_cached(&backend.state.data_dir, &update.version, &bytes) {
+                eprintln!("[arus] could not cache the update package: {error}");
             }
-            inner.bytes = Some(bytes);
-            inner.status = UpdateStatus::Ready;
-            Ok(UpdateProgress {
-                status: UpdateStatus::Ready,
-                downloaded: inner.downloaded,
-                total: inner.total,
-            })
+            Ok(state.set_ready(bytes))
         }
         Err(error) => {
             state.set_status(UpdateStatus::Error);
@@ -332,5 +395,28 @@ mod tests {
         assert_eq!(progress.status, UpdateStatus::Downloading);
         assert_eq!(progress.downloaded, 0);
         assert_eq!(progress.total, 0);
+        assert_eq!(progress.fingerprint, None);
+    }
+
+    #[test]
+    fn ready_progress_carries_the_sha256_fingerprint() {
+        let state = UpdateState::default();
+        let progress = state.set_ready(b"arus".to_vec());
+        assert_eq!(progress.downloaded, 4);
+        assert_eq!(progress.total, 4);
+        assert_eq!(
+            progress.fingerprint.as_deref(),
+            Some("5f6c03d9af4a7efcad768af9efb1c93072b4200d509e83818509883fd90f3dea")
+        );
+    }
+
+    #[test]
+    fn cache_names_stay_inside_the_updates_folder() {
+        let path = cache_file(Path::new("C:/data"), "1.2.3/../../evil");
+        let name = path.file_name().and_then(|name| name.to_str()).unwrap_or("");
+        assert!(path.starts_with(Path::new("C:/data").join("updates")));
+        assert!(!name.contains('/'));
+        assert!(!name.contains('\\'));
+        assert!(name.ends_with(".zip"));
     }
 }

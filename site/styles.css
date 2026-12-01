@@ -49,7 +49,9 @@ img, svg { display: block; max-width: 100%; }
 a { color: inherit; text-decoration: none; }
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; }
-h1, h2, h3, p, figure { margin: 0; }
+h1, h2, h3 { margin: 0; text-wrap: balance; }
+p, figure { margin: 0; }
+p { text-wrap: pretty; }
 ul { margin: 0; padding: 0; list-style: none; }
 
 :focus-visible {
@@ -710,6 +712,29 @@ thead th.col-arus { color: var(--text); }
   transition: transform 0.3s var(--ease);
 }
 .news-link:hover svg { transform: translateX(3px); }
+.update-flow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  margin: 40px 0 0;
+  padding: 24px 0 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+  counter-reset: none;
+}
+.update-flow li { min-width: 0; padding: 0 28px 0 0; }
+.update-flow li:not(:last-child) { border-right: 1px solid var(--line); }
+.update-flow li:not(:first-child) { padding-left: 28px; }
+.update-step-no {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--faint);
+  font-family: "SF Mono", ui-monospace, Consolas, monospace;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+}
+.update-flow h3 { font-size: 15px; line-height: 1.35; letter-spacing: -0.02em; }
+.update-flow p { margin-top: 8px; color: var(--muted); font-size: 12.5px; line-height: 1.65; text-wrap: pretty; }
 .news-shot {
   position: sticky;
   top: calc(var(--nav-h) + 32px);
@@ -1689,6 +1714,13 @@ thead th.col-arus { color: var(--accent); }
   .news-shot { position: static; }
   .news-phone { margin-left: 0; max-width: 270px; }
   .news-shot figcaption { margin-left: 0; text-align: left; }
+  .update-flow { grid-template-columns: 1fr; margin-top: 32px; }
+  .update-flow li, .update-flow li:not(:first-child), .update-flow li:not(:last-child) {
+    padding: 16px 0;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .update-flow li:last-child { border-bottom: 0; padding-bottom: 0; }
   .feature { grid-template-columns: 34px minmax(0, 1fr); gap: 4px 24px; }
   .feature-side { grid-column: 2; max-width: 380px; padding-top: 14px; }
   .guide { grid-template-columns: 1fr; gap: 32px; }

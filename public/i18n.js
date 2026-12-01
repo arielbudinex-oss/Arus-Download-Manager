@@ -188,6 +188,7 @@
   "You are on": "Kamu memakai",
   "Latest version": "Versi terbaru",
   "Updates download automatically in Arus, with progress shown here.": "Pembaruan diunduh otomatis di Arus, dengan progres yang terlihat di sini.",
+  "Package SHA-256": "SHA-256 paket",
   "The update package is verified with its digital signature before it is applied.": "Paket pembaruan diverifikasi dengan tanda tangan digital sebelum diterapkan.",
   "Arus closes, updates in place, and reopens without an installer.": "Arus menutup, memperbarui dirinya, lalu terbuka lagi tanpa installer.",
   "No installer is needed. Arus will restart to update.": "Tidak perlu installer. Arus akan mulai ulang untuk memperbarui.",

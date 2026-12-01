@@ -157,6 +157,7 @@
       downloaded: 0,
       total: 0,
       progress: 0,
+      fingerprint: '',
       notifiedReady: false
     }
   };
@@ -362,6 +363,8 @@
     updateProgressFill: $('#update-progress-fill'),
     updateProgressLabel: $('#update-progress-label'),
     updateProgressValue: $('#update-progress-value'),
+    updateFingerprint: $('#update-fingerprint'),
+    updateFingerprintValue: $('#update-fingerprint-value'),
     updateDialogNote: $('#update-dialog-note'),
     updateClose: $('#update-close'),
     updateLater: $('#update-later'),
@@ -980,7 +983,7 @@
 
   function populateAbout() {
     const meta = state.meta;
-    const version = meta?.version || '1.1.3';
+    const version = meta?.version || '1.1.4';
     if (els.aboutVersion) els.aboutVersion.textContent = `v${version}`;
     if (els.aboutVersionRow) els.aboutVersionRow.textContent = version;
     if (els.aboutEngine) els.aboutEngine.textContent = meta?.engine ? `${meta.engine} · axum` : 'Rust · axum';
@@ -1196,6 +1199,7 @@
     state.update.downloaded = downloaded;
     state.update.total = total;
     state.update.progress = progress;
+    state.update.fingerprint = typeof result.fingerprint === 'string' ? result.fingerprint : '';
     if (result.status === 'ready') notifyUpdateReady();
     renderUpdateCard();
   }
@@ -1204,7 +1208,7 @@
     renderUpdateDialog();
     if (!els.updateTitle || !els.updateNote) return;
     const info = state.update;
-    const current = info.current || state.meta?.version || '1.1.3';
+    const current = info.current || state.meta?.version || '1.1.4';
     if (els.updateDownload) {
       els.updateDownload.hidden = true;
       els.updateDownload.disabled = false;
@@ -1297,6 +1301,15 @@
       if (els.updateProgressValue) els.updateProgressValue.textContent = value;
       if (els.updateProgressTrack) els.updateProgressTrack.setAttribute('aria-valuenow', String(Math.round(info.progress)));
       if (els.updateProgressFill) els.updateProgressFill.style.width = `${info.progress}%`;
+    }
+    if (els.updateFingerprint && els.updateFingerprintValue) {
+      const packageHash = info.fingerprint || '';
+      const showHash = native && Boolean(packageHash) && ['ready', 'installing'].includes(info.downloadStatus);
+      els.updateFingerprint.hidden = !showHash;
+      if (showHash) {
+        els.updateFingerprintValue.textContent = packageHash;
+        els.updateFingerprintValue.title = packageHash;
+      }
     }
     if (els.updateDialogNote) {
       els.updateDialogNote.classList.toggle('is-error', Boolean(info.error));
@@ -1414,6 +1427,7 @@
       downloaded: 0,
       total: 0,
       progress: 0,
+      fingerprint: '',
       error: '',
       errorStage: ''
     };
@@ -1469,6 +1483,7 @@
           downloaded: 0,
           total: 0,
           progress: 0,
+          fingerprint: '',
           notifiedReady: false
         };
         applyUpdateProgress(progress);
@@ -1502,6 +1517,7 @@
           downloaded: 0,
           total: 0,
           progress: 0,
+          fingerprint: '',
           notifiedReady: false
         };
         renderUpdateCard();

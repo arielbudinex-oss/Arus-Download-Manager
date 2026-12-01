@@ -363,6 +363,30 @@
     'Buka panduan lengkap': 'Open the full guide'
   });
 
+  Object.assign(DICT, {
+    'Arus 1.1.4: update lebih hemat data, paket terverifikasi.': 'Arus 1.1.4: leaner updates and verified packages.',
+    'Rilis 1 Desember 2026. Paket pembaruan disimpan setelah diverifikasi, jadi Arus tidak mengunduh ulang setelah ditutup. Dialog juga menampilkan fingerprint SHA-256 paket.': 'Released December 1, 2026. A verified update package is kept on disk, so Arus does not download it again after you close the app. The dialog also shows the package SHA-256 fingerprint.',
+    '1 Desember 2026': 'December 1, 2026',
+    'Paket update tidak diunduh ulang': 'No repeated update downloads',
+    'Paket yang sudah lolos verifikasi disimpan lokal. Saat Arus dibuka lagi, paket dipakai ulang setelah tanda tangan dan fingerprint dicek, bukan diunduh dari awal.': 'A package that passed verification is stored locally. When Arus opens again, the package is reused after its signature and fingerprint are checked instead of downloading from scratch.',
+    'Fingerprint SHA-256 di dialog': 'SHA-256 fingerprint in the dialog',
+    'Sebelum restart, dialog menampilkan fingerprint paket untuk dicocokkan dengan catatan rilis. Ini melengkapi verifikasi tanda tangan minisign yang sudah berjalan.': 'Before restarting, the dialog shows the package fingerprint so you can match it against the release notes. This complements the existing minisign signature verification.',
+    'Halaman dan panduan lebih rapi': 'Cleaner page and guide',
+    'Bagian update, navigasi, dan alur panduan mendapat penyesuaian aksesibilitas serta tata letak untuk layar kecil.': 'The update area, navigation, and guide flow now have better accessibility and small-screen layout.',
+    'Alur pembaruan Arus': 'Arus update flow',
+    'Cek saat dibuka': 'Check at launch',
+    'Arus menanyakan rilis terbaru ke GitHub saat aplikasi dibuka dan tiap 6 jam selama berjalan.': 'Arus asks GitHub for the latest release when the app opens and every 6 hours while it runs.',
+    'Unduh dan verifikasi': 'Download and verify',
+    'Paket ZIP diunduh di latar belakang, dicek tanda tangannya, lalu fingerprint SHA-256 ditampilkan.': 'The ZIP package downloads in the background, its signature is checked, then its SHA-256 fingerprint is shown.',
+    'Restart dan pakai': 'Restart and use',
+    'Arus menutup, menyalin versi baru, lalu membuka lagi dengan data dan antrean yang sama.': 'Arus closes, copies the new version, then reopens with the same data and queue.',
+    'Pembaruan 1.1.4 diterapkan langsung dari dalam Arus. Versi 1.1.2 dan lebih lama masih memerlukan installer 1.1.4 sekali.': 'The 1.1.4 update applies directly inside Arus. Version 1.1.2 and older still need the 1.1.4 installer once.',
+    'Versi 1.1.4': 'Version 1.1.4',
+    'Unduh Arus 1.1.4': 'Download Arus 1.1.4',
+    'Versi 1.1.4 · Rilis 1 Desember 2026': 'Version 1.1.4 · Released December 1, 2026',
+    'Bisa. Arus memeriksa rilis lebih baru saat dibuka, tiap 6 jam selama berjalan, dan saat kamu menekan Check now. Pengecekan otomatis bisa dimatikan di Behaviour. Jika ada versi baru, popup muncul saat aplikasi dibuka dan Arus mengunduh paket yang tanda tangannya valid di latar belakang. Tekan Restart & update untuk menerapkannya langsung tanpa installer; unduhan aktif dan berbagi LAN harus dihentikan lebih dulu. Versi 1.1.4 memakai updater yang sama, jadi instalasi 1.1.3 bisa langsung memperbarui diri.': 'Yes. Arus checks for newer releases at launch, every 6 hours while running, and when you press Check now. Automatic checks can be turned off in Behaviour. When a new version is available, a popup appears at launch and Arus downloads the validly signed package in the background. Press Restart & update to apply it directly without an installer; active downloads and LAN sharing must stop first. Version 1.1.4 uses the same updater, so a 1.1.3 install can update itself directly.'
+  });
+
   const RULES = [
     [/^([\d.,]+) unduhan$/i, '$1 downloads'],
     [/^segmen (\d+)$/i, 'segment $1'],

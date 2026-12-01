@@ -8,7 +8,7 @@ Download manager untuk Windows. Dibangun dengan Rust dan Tauri, memakai WebView2
 
 Installer terbaru ada di halaman [Releases](https://github.com/arielbudinex-oss/Arus-Download-Manager/releases/latest). Untuk Windows 10 dan 11, 64-bit. Tidak perlu akun.
 
-Sejak 1.1.3, Arus memeriksa rilis, mengunduh paket pembaruan bertanda tangan di latar belakang, dan menerapkannya langsung lewat **Restart & update**. Tidak ada installer yang dijalankan. Pembaruan menunggu sampai tidak ada unduhan aktif atau berbagi LAN. Versi 1.1.2 dan lebih lama tetap perlu installer 1.1.3 sekali untuk mendapatkan updater.
+Sejak 1.1.3, Arus memeriksa rilis, mengunduh paket pembaruan bertanda tangan di latar belakang, dan menerapkannya langsung lewat **Restart & update**. Tidak ada installer yang dijalankan. Pembaruan menunggu sampai tidak ada unduhan aktif atau berbagi LAN. Versi 1.1.2 dan lebih lama tetap perlu installer terbaru sekali untuk mendapatkan updater. Mulai 1.1.4, paket yang sudah diverifikasi disimpan lokal dan dipakai ulang setelah Arus dibuka lagi, dan dialog menampilkan fingerprint SHA-256 paket.
 
 Situs: https://arus.xinet.id/
 
@@ -23,7 +23,7 @@ Situs: https://arus.xinet.id/
 - Ekstensi Chromium untuk menangkap media dan menggantikan unduhan browser, dengan panduan sekali jalan saat Arus pertama dibuka.
 - Tray, notifikasi, dan popup progres yang singkat.
 - Berbagi folder pilihan lewat Wi-Fi lokal. Pilih folder di panel Share to a device, lalu buka tautan atau QR dari HP atau laptop untuk menjelajahi subfolder, melihat foto, memutar video, dan menyimpan file ke perangkat itu. Masa akses 1 jam sampai tanpa batas, kata sandi opsional, dan bisa dihentikan dari PC.
-- Pemeriksaan rilis dan updater bertanda tangan. Paket baru diunduh otomatis, diverifikasi, lalu diterapkan langsung dari dalam aplikasi tanpa installer dan tanpa unduhan manual.
+- Pemeriksaan rilis dan updater bertanda tangan. Paket baru diunduh otomatis, diverifikasi, disimpan untuk dipakai ulang, lalu diterapkan langsung dari dalam aplikasi tanpa installer dan tanpa unduhan manual.
 - Dukungan QRIS opsional di dalam aplikasi.
 - Laporan bug manual dari Settings, About. Log terakhir ikut dikirim setelah link, path folder, dan token URL dibersihkan. Tidak ada laporan otomatis.
 - Tanpa telemetri otomatis, tanpa iklan, tanpa langganan.
