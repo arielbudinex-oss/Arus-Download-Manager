@@ -658,6 +658,17 @@
     window.setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
   }
 
+  /* -------------------------------------------------- pointer spotlight */
+  if (pointerQuery.matches && !reduced) {
+    $$('.page-home .feature, .page-home .case, .page-home .community-card').forEach(function (card) {
+      card.addEventListener('pointermove', function (event) {
+        var rect = card.getBoundingClientRect();
+        card.style.setProperty('--mx', (event.clientX - rect.left).toFixed(0) + 'px');
+        card.style.setProperty('--my', (event.clientY - rect.top).toFixed(0) + 'px');
+      }, { passive: true });
+    });
+  }
+
   document.addEventListener('arus:languagechange', function () {
     fmt = new Intl.NumberFormat(siteLang ? siteLang.locale : 'id-ID');
     renderStats();
