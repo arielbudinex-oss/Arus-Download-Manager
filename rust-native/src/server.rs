@@ -509,14 +509,15 @@ fn last_used_profile(user_data: &Option<PathBuf>) -> Option<String> {
 fn default_browser_prog_id() -> String {
     #[cfg(target_os = "windows")]
     {
-        let output = std::process::Command::new("reg")
-            .args([
-                "query",
-                r"HKCU\Software\Microsoft\Windows\Shell\Associations\UrlAssociations\https\UserChoice",
-                "/v",
-                "ProgId",
-            ])
-            .output();
+        let mut command = std::process::Command::new("reg");
+        command.args([
+            "query",
+            r"HKCU\Software\Microsoft\Windows\Shell\Associations\UrlAssociations\https\UserChoice",
+            "/v",
+            "ProgId",
+        ]);
+        crate::proc::hide_console(&mut command);
+        let output = command.output();
         if let Ok(output) = output {
             let text = String::from_utf8_lossy(&output.stdout);
             if let Some(value) = text.split("REG_SZ").nth(1) {
@@ -1046,9 +1047,10 @@ fn reveal_in_explorer(path: &str) {
 fn open_file(path: &str) {
     #[cfg(target_os = "windows")]
     {
-        let _ = std::process::Command::new("cmd.exe")
-            .args(["/c", "start", "", path])
-            .spawn();
+        let mut command = std::process::Command::new("cmd.exe");
+        command.args(["/c", "start", "", path]);
+        crate::proc::hide_console(&mut command);
+        let _ = command.spawn();
     }
     #[cfg(not(target_os = "windows"))]
     {

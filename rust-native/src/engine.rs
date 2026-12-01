@@ -266,10 +266,13 @@ impl AppState {
             .connect_timeout(Duration::from_secs(20))
             .build()
             .unwrap_or_else(|_| reqwest::Client::new());
-        let ffmpeg = std::process::Command::new("ffmpeg")
+        let mut ffmpeg_probe = std::process::Command::new("ffmpeg");
+        ffmpeg_probe
             .arg("-version")
             .stdout(std::process::Stdio::null())
-            .stderr(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null());
+        crate::proc::hide_console(&mut ffmpeg_probe);
+        let ffmpeg = ffmpeg_probe
             .status()
             .map(|status| status.success())
             .unwrap_or(false);

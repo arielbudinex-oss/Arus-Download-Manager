@@ -7,6 +7,7 @@ mod engine;
 mod filetask;
 mod hls;
 mod model;
+mod proc;
 mod scan;
 mod server;
 mod share;
@@ -643,17 +644,21 @@ fn set_launch_at_login(enabled: bool) {
     let key = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run";
     let status = if enabled {
         let value = format!("\"{}\" --background", exe.display());
-        std::process::Command::new("reg")
+        let mut command = std::process::Command::new("reg");
+        command
             .args(["add", key, "/v", "Arus", "/t", "REG_SZ", "/d", &value, "/f"])
             .stdout(std::process::Stdio::null())
-            .stderr(std::process::Stdio::null())
-            .status()
+            .stderr(std::process::Stdio::null());
+        crate::proc::hide_console(&mut command);
+        command.status()
     } else {
-        std::process::Command::new("reg")
+        let mut command = std::process::Command::new("reg");
+        command
             .args(["delete", key, "/v", "Arus", "/f"])
             .stdout(std::process::Stdio::null())
-            .stderr(std::process::Stdio::null())
-            .status()
+            .stderr(std::process::Stdio::null());
+        crate::proc::hide_console(&mut command);
+        command.status()
     };
     if status.map(|s| !s.success()).unwrap_or(true) {
         eprintln!("[arus] could not update the launch-at-login entry");

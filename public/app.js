@@ -983,7 +983,7 @@
 
   function populateAbout() {
     const meta = state.meta;
-    const version = meta?.version || '1.1.4';
+    const version = meta?.version || '1.1.5';
     if (els.aboutVersion) els.aboutVersion.textContent = `v${version}`;
     if (els.aboutVersionRow) els.aboutVersionRow.textContent = version;
     if (els.aboutEngine) els.aboutEngine.textContent = meta?.engine ? `${meta.engine} · axum` : 'Rust · axum';
@@ -1208,7 +1208,7 @@
     renderUpdateDialog();
     if (!els.updateTitle || !els.updateNote) return;
     const info = state.update;
-    const current = info.current || state.meta?.version || '1.1.4';
+    const current = info.current || state.meta?.version || '1.1.5';
     if (els.updateDownload) {
       els.updateDownload.hidden = true;
       els.updateDownload.disabled = false;

@@ -603,6 +603,7 @@ pub async fn run_ffmpeg(args: &[&str]) -> bool {
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null())
         .stdin(std::process::Stdio::null());
+    crate::proc::hide_console_async(&mut command);
     match tokio::time::timeout(std::time::Duration::from_secs(600), command.status()).await {
         Ok(Ok(status)) => status.success(),
         _ => false,
