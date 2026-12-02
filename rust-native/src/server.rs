@@ -87,6 +87,15 @@ fn router(state: Arc<AppState>) -> Router {
             "/api/open-extension-browser",
             post(api_open_extension_browser),
         )
+        .route("/api/browser-integration", get(api_browser_integration))
+        .route(
+            "/api/browser-integration/enable",
+            post(api_browser_integration_enable),
+        )
+        .route(
+            "/api/browser-integration/disable",
+            post(api_browser_integration_disable),
+        )
         .route("/api/open-url", post(api_open_url))
         .route("/api/open-downloads-folder", post(api_open_downloads))
         .route("/api/open-data-folder", post(api_open_data))
@@ -494,6 +503,38 @@ struct BrowserLaunch {
     exe: PathBuf,
     page: &'static str,
     user_data: Option<PathBuf>,
+}
+
+async fn api_browser_integration() -> Json<Value> {
+    Json(crate::browser_ext::snapshot())
+}
+
+async fn api_browser_integration_enable(Json(body): Json<Value>) -> Response {
+    browser_integration_change(&body, crate::browser_ext::enable)
+}
+
+async fn api_browser_integration_disable(Json(body): Json<Value>) -> Response {
+    browser_integration_change(&body, crate::browser_ext::disable)
+}
+
+fn browser_integration_change(
+    body: &Value,
+    apply: fn(&str) -> Result<bool, String>,
+) -> Response {
+    let Some(browser) = body.get("browser").and_then(|value| value.as_str()) else {
+        return json_error(StatusCode::BAD_REQUEST, "browser is required");
+    };
+    match apply(browser) {
+        Ok(changed) => {
+            let mut snapshot = crate::browser_ext::snapshot();
+            if let Some(object) = snapshot.as_object_mut() {
+                object.insert("ok".to_string(), json!(true));
+                object.insert("changed".to_string(), json!(changed));
+            }
+            Json(snapshot).into_response()
+        }
+        Err(message) => json_error(StatusCode::BAD_REQUEST, &message),
+    }
 }
 
 fn last_used_profile(user_data: &Option<PathBuf>) -> Option<String> {

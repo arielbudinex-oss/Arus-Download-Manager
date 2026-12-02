@@ -536,6 +536,241 @@
     renderDemo();
   }
 
+  /* ------------------------------------------- transfer entrance and sound */
+
+  var study = $('#cara-kerja');
+  if (study) {
+    var studySound = $('#transfer-sound');
+    var studyP = 0;
+    var studyLive = false;
+    var studyLatched = false;
+    var studyEntered = false;
+    var soundOn = true;
+    var audioCtx = null;
+    var audioMaster = null;
+    var audioAir = null;
+    var audioFilter = null;
+    var audioReady = false;
+
+    try {
+      soundOn = window.localStorage.getItem('arus.site.sound') !== 'off';
+    } catch (error) { /* local storage can be blocked */ }
+
+    if (studySound) {
+      studySound.setAttribute('aria-pressed', String(soundOn));
+      studySound.addEventListener('click', function () {
+        soundOn = !soundOn;
+        studySound.setAttribute('aria-pressed', String(soundOn));
+        try {
+          window.localStorage.setItem('arus.site.sound', soundOn ? 'on' : 'off');
+        } catch (error) { /* ignore */ }
+        if (soundOn) ensureAudio();
+        else fadeAir(0.06);
+      });
+    }
+
+    // offsetTop ignores the section's own entrance transform, so the progress
+    // curve cannot feed back into itself while the panel moves.
+    function layoutTop(element) {
+      var y = 0;
+      while (element) { y += element.offsetTop; element = element.offsetParent; }
+      return y;
+    }
+
+    function ensureAudio() {
+      if (!soundOn || reduced) return null;
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!audioCtx) {
+        audioCtx = new Ctx();
+        audioMaster = audioCtx.createGain();
+        audioMaster.gain.value = 0;
+        audioMaster.connect(audioCtx.destination);
+        var frames = Math.floor(audioCtx.sampleRate * 2);
+        var buffer = audioCtx.createBuffer(1, frames, audioCtx.sampleRate);
+        var data = buffer.getChannelData(0);
+        var last = 0;
+        for (var i = 0; i < frames; i++) {
+          var white = Math.random() * 2 - 1;
+          last = (last + 0.03 * white) / 1.03;
+          data[i] = Math.max(-1, Math.min(1, last * 3.2));
+        }
+        audioAir = audioCtx.createBufferSource();
+        audioAir.buffer = buffer;
+        audioAir.loop = true;
+        audioFilter = audioCtx.createBiquadFilter();
+        audioFilter.type = 'bandpass';
+        audioFilter.frequency.value = 420;
+        audioFilter.Q.value = 0.85;
+        audioAir.connect(audioFilter);
+        audioFilter.connect(audioMaster);
+        audioAir.start();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().then(function () {
+          audioReady = audioCtx.state === 'running';
+        }).catch(function () { /* waits for a real gesture */ });
+      } else {
+        audioReady = audioCtx.state === 'running';
+      }
+      return audioCtx;
+    }
+
+    function soundReady() {
+      return Boolean(soundOn && !reduced && audioReady && audioCtx && audioCtx.state === 'running');
+    }
+
+    function fadeAir(tc) {
+      if (!audioReady || !audioCtx || !audioMaster) return;
+      audioMaster.gain.setTargetAtTime(0, audioCtx.currentTime, tc || 0.12);
+    }
+
+    // Air noise level follows scroll velocity, cutoff follows progress.
+    function setAir(level, p, velocity) {
+      if (!audioReady || !audioCtx || !audioMaster || !audioFilter) return;
+      var now = audioCtx.currentTime;
+      audioMaster.gain.setTargetAtTime(Math.max(0, Math.min(0.24, level)), now, 0.09);
+      audioFilter.frequency.setTargetAtTime(320 + p * 1500 + Math.min(velocity, 3.2) * 260, now, 0.12);
+    }
+
+    function playRiser() {
+      if (!soundReady()) return;
+      var t = audioCtx.currentTime;
+      var osc = audioCtx.createOscillator();
+      var gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(196, t);
+      osc.frequency.exponentialRampToValueAtTime(73, t + 0.85);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(0.045, t + 0.14);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(t);
+      osc.stop(t + 0.95);
+    }
+
+    function playTicks() {
+      if (!soundReady()) return;
+      var t = audioCtx.currentTime;
+      [660, 784, 932, 1046].forEach(function (freq, index) {
+        var at = t + index * 0.085;
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, at);
+        gain.gain.setValueAtTime(0.0001, at);
+        gain.gain.exponentialRampToValueAtTime(0.02, at + 0.006);
+        gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.11);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(at);
+        osc.stop(at + 0.12);
+      });
+    }
+
+    function playLatch() {
+      if (!soundReady()) return;
+      var t = audioCtx.currentTime;
+      var osc = audioCtx.createOscillator();
+      var gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(126, t);
+      osc.frequency.exponentialRampToValueAtTime(54, t + 0.26);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(0.05, t + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.32);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(t);
+      osc.stop(t + 0.34);
+    }
+
+    if (!reduced) study.style.setProperty('--enter', '0');
+
+    function targetProgress() {
+      var vh = window.innerHeight || 1;
+      var top = layoutTop(study) - window.scrollY;
+      var start = vh * 0.98;
+      var end = vh * 0.44;
+      return Math.max(0, Math.min(1, (start - top) / (start - end)));
+    }
+
+    function applyStudy(p, velocity) {
+      study.style.setProperty('--enter', p.toFixed(4));
+      var gate = p > 0.002 && p < 0.998 ? Math.sin(Math.PI * p) : 0;
+      setAir(gate * Math.min(0.24, velocity * 0.15), p, velocity);
+
+      if (p > 0.16 && !studyEntered) {
+        studyEntered = true;
+        playRiser();
+      } else if (p < 0.04) {
+        studyEntered = false;
+      }
+
+      if (p > 0.42 && !studyLive) {
+        studyLive = true;
+        study.classList.add('is-live');
+        playTicks();
+      } else if (p < 0.18 && studyLive) {
+        studyLive = false;
+        study.classList.remove('is-live');
+      }
+
+      if (p > 0.96 && !studyLatched) {
+        studyLatched = true;
+        study.classList.add('is-latched');
+        playLatch();
+      } else if (p < 0.62 && studyLatched) {
+        studyLatched = false;
+        study.classList.remove('is-latched');
+      }
+    }
+
+    function resetStudy() {
+      studyP = 0;
+      studyEntered = false;
+      studyLive = false;
+      studyLatched = false;
+      study.classList.remove('is-live', 'is-latched');
+      study.style.setProperty('--enter', '0');
+      fadeAir(0.05);
+    }
+
+    var studyMotion = motionFor(study, function (dt) {
+      var target = targetProgress();
+      var k = dt ? 1 - Math.exp(-dt / 0.14) : 0;
+      var previous = studyP;
+      studyP += (target - studyP) * k;
+      if (Math.abs(target - studyP) < 0.0006) studyP = target;
+      var velocity = dt ? Math.abs(studyP - previous) / dt : 0;
+      applyStudy(studyP, velocity);
+      return Math.abs(target - studyP) > 0.0006;
+    }, function () {
+      applyStudy(1, 0);
+    }, function () {
+      fadeAir();
+    });
+
+    window.addEventListener('scroll', function () {
+      if (!reduced && (studyP > 0 || studyLive || studyLatched) &&
+          layoutTop(study) - window.scrollY >= window.innerHeight) {
+        resetStudy();
+      }
+      studyMotion.wake();
+    }, { passive: true });
+    window.addEventListener('resize', function () { studyMotion.wake(); });
+
+    function unlockAudio() { ensureAudio(); }
+    ['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(function (type) {
+      window.addEventListener(type, unlockAudio, { passive: true });
+    });
+
+    motionQuery.addEventListener('change', function () {
+      if (reduced) fadeAir(0.05);
+    });
+  }
+
   /* ---------------------------------------------------------- GitHub stats */
 
   function readCache() {

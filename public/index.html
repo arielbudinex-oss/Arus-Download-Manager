@@ -800,6 +800,14 @@
                 <span class="status-pill" id="ext-status"><i></i><span id="ext-status-copy">Checking extension</span></span>
                 <span class="status-note">Load the bundled folder once. Arus shows Connected after the extension checks in.</span>
               </div>
+              <div class="auto-ext" id="auto-ext-card" hidden>
+                <div class="auto-ext-head">
+                  <h4>Install automatically</h4>
+                  <p>Approve once here. The browser adds Arus Capture on its next start, no store visit needed.</p>
+                </div>
+                <div class="auto-ext-list" id="auto-ext-list"></div>
+                <p class="field-hint">Browsers list this as installed by your organization. Remove it here any time.</p>
+              </div>
               <div class="path-box">
                 <span class="mono" id="ext-path">extension folder</span>
                 <button type="button" class="ghost" id="open-extension">Open folder</button>
@@ -829,7 +837,7 @@
               <div class="about-hero">
                 <img class="about-mark" src="/assets/icon-128.png" alt="">
                 <div>
-                  <h3>Arus <span class="about-version" id="about-version">v1.1.5</span></h3>
+                  <h3>Arus <span class="about-version" id="about-version">v1.1.6</span></h3>
                   <p>A quiet download manager for Windows.</p>
                   <p class="powered-by" translate="no">Powered by Xinet Group</p>
                 </div>
@@ -955,7 +963,14 @@
             <span class="setup-number">1</span>
             <div class="setup-copy">
               <h3>Add browser capture <span class="setup-badge">Optional</span></h3>
-              <p>Chrome and Edge can hand video, audio, and links to Arus. Browsers block silent installs, so this takes one manual step and is remembered after.</p>
+              <p>Chrome and Edge can hand video, audio, and links to Arus. Use the one click option when it appears, or set it up once with the manual steps below.</p>
+              <div class="auto-ext setup-auto" id="setup-auto" hidden>
+                <div class="auto-ext-head">
+                  <h4>One click install</h4>
+                  <p>Approve once. The browser adds Arus Capture on its next start.</p>
+                </div>
+                <div class="auto-ext-list" id="setup-auto-list"></div>
+              </div>
               <div class="setup-actions">
                 <button type="button" class="primary" id="setup-open-browser"><svg class="icon"><use href="#i-globe"/></svg>Open extensions page</button>
                 <button type="button" class="ghost" id="setup-copy-path"><svg class="icon"><use href="#i-copy"/></svg>Copy folder path</button>
@@ -1043,7 +1058,7 @@
             <div class="update-versions">
               <div><span>You are on</span><strong id="update-from">1.1.3</strong></div>
               <svg class="icon update-arrow" aria-hidden="true"><use href="#i-right"/></svg>
-              <div><span>Latest version</span><strong id="update-to">1.1.5</strong></div>
+              <div><span>Latest version</span><strong id="update-to">1.1.6</strong></div>
             </div>
           </div>
           <ul class="update-list">

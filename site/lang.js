@@ -208,6 +208,8 @@
     'Empat bagian diunduh dan ditulis bersamaan.': 'Four parts are downloading and writing at the same time.',
     'Koneksi 02 diperlambat. Tiga bagian lain tidak terpengaruh.': 'Connection 02 is slower. The other three parts are unaffected.',
     'Keempat koneksi berjalan tanpa perlambatan tambahan.': 'All four connections run without an added slowdown.',
+    'Suara': 'Sound',
+    'Efek suara animasi': 'Animation sound',
 
     /* hero */
     'File besar,': 'Big files,',
@@ -366,15 +368,15 @@
   });
 
   Object.assign(DICT, {
-    'Arus 1.1.5: tanpa jendela CMD, ikon seragam, ekstensi ikut terpasang.': 'Arus 1.1.5: no CMD window, consistent icons, bundled extension.',
-    'Rilis 1 Desember 2026. Jendela konsol yang sempat berkedip saat Arus dibuka sudah dihilangkan. Semua ikon memakai sudut membulat yang sama, dan paket 1.1.5 membawa ekstensi browser 1.4.1.': 'Released December 1, 2026. The console window that briefly flashed when Arus opened is gone. Every icon now uses the same rounded corners, and the 1.1.5 package ships browser extension 1.4.1.',
-    '1 Desember 2026': 'December 1, 2026',
-    'Startup tanpa jendela CMD': 'Startup without a CMD window',
-    'Perintah sistem yang dipanggil saat Arus dibuka, seperti autostart, cek ffmpeg, dan pembukaan berkas, sekarang berjalan tanpa jendela konsol. Tidak ada lagi kedipan hitam yang terlihat mencurigakan.': 'The system commands Arus calls at launch, including autostart, the ffmpeg check, and opening files, now run without a console window. No more suspicious black flash.',
-    'Ikon membulat di semua tempat': 'Rounded icons everywhere',
-    'Ikon aplikasi, installer, tray, favicon, dan ekstensi dibuat ulang dari satu master transparan. Bingkai kotak putih pada ICO lama sudah hilang.': 'The app, installer, tray, favicon, and extension icons are rebuilt from one transparent master. The white square frames in the old ICO files are gone.',
-    'Ekstensi 1.4.1 ikut dikemas': 'Extension 1.4.1 included',
-    'Folder ekstensi dibundel ulang di installer dan paket update 1.1.5. Setelah update, versi ekstensi di instalasi ikut tersinkron.': 'The extension folder is bundled again in the installer and the 1.1.5 update package. After updating, the extension version inside the install stays in sync.',
+    'Arus 1.1.6: fondasi pemasangan ekstensi sekali klik.': 'Arus 1.1.6: groundwork for one-click extension install.',
+    'Rilis 2 Desember 2026. Arus menyiapkan pemasangan ekstensi browser sekali klik. Setelah Arus Capture tersedia di Chrome Web Store dan Edge Add-ons, persetujuan sekali di Settings > Capture cukup untuk memasangnya otomatis. Ekstensi 1.4.1 tidak berubah.': 'Released December 2, 2026. Arus prepares one-click browser extension install. Once Arus Capture is available on the Chrome Web Store and Edge Add-ons, a single approval in Settings > Capture is enough to install it automatically. Extension 1.4.1 is unchanged.',
+    '2 Desember 2026': 'December 2, 2026',
+    'Satu izin, ekstensi terpasang': 'One approval, extension installed',
+    'Saat Arus Capture sudah terbit di toko browser, cukup setujui sekali di Settings > Capture. Chrome atau Edge memasangnya sendiri saat dibuka berikutnya, tanpa membuka halaman toko.': 'Once Arus Capture is live on the browser stores, approve it once in Settings > Capture. Chrome or Edge installs it on its next start, without opening the store page.',
+    'Status ekstensi per browser': 'Extension status per browser',
+    'Kartu Capture menampilkan Chrome dan Edge yang terdeteksi beserta status pasangannya. Tombol yang sama bisa mencabut pemasangan kapan saja.': 'The Capture card lists detected Chrome and Edge with their install state. The same button can remove the install at any time.',
+    'Alur manual tetap ada': 'Manual flow stays',
+    'Selama ekstensi belum ada di toko, langkah Load unpacked di panduan tetap berlaku. Folder extension juga masih ikut di installer dan paket update.': 'While the extension is not yet in the stores, the Load unpacked steps in the guide still apply. The extension folder also stays inside the installer and update package.',
     'Alur pembaruan Arus': 'Arus update flow',
     'Cek saat dibuka': 'Check at launch',
     'Arus menanyakan rilis terbaru ke GitHub saat aplikasi dibuka dan tiap 6 jam selama berjalan.': 'Arus asks GitHub for the latest release when the app opens and every 6 hours while it runs.',
@@ -382,11 +384,11 @@
     'Paket ZIP diunduh di latar belakang, dicek tanda tangannya, lalu fingerprint SHA-256 ditampilkan.': 'The ZIP package downloads in the background, its signature is checked, then its SHA-256 fingerprint is shown.',
     'Restart dan pakai': 'Restart and use',
     'Arus menutup, menyalin versi baru, lalu membuka lagi dengan data dan antrean yang sama.': 'Arus closes, copies the new version, then reopens with the same data and queue.',
-    'Pembaruan 1.1.5 diterapkan langsung dari dalam Arus. Instalasi 1.1.3 ke atas bisa memperbarui diri tanpa installer.': 'The 1.1.5 update applies directly inside Arus. Installs on 1.1.3 or newer can update themselves without an installer.',
-    'Versi 1.1.5': 'Version 1.1.5',
-    'Unduh Arus 1.1.5': 'Download Arus 1.1.5',
-    'Versi 1.1.5 · Rilis 1 Desember 2026': 'Version 1.1.5 · Released December 1, 2026',
-    'Bisa. Arus memeriksa rilis lebih baru saat dibuka, tiap 6 jam selama berjalan, dan saat kamu menekan Check now. Pengecekan otomatis bisa dimatikan di Behaviour. Jika ada versi baru, popup muncul saat aplikasi dibuka dan Arus mengunduh paket yang tanda tangannya valid di latar belakang. Tekan Restart & update untuk menerapkannya langsung tanpa installer; unduhan aktif dan berbagi LAN harus dihentikan lebih dulu. Versi 1.1.5 memakai updater yang sama, jadi instalasi 1.1.3 ke atas bisa langsung memperbarui diri.': 'Yes. Arus checks for newer releases at launch, every 6 hours while running, and when you press Check now. Automatic checks can be turned off in Behaviour. When a new version is available, a popup appears at launch and Arus downloads the validly signed package in the background. Press Restart & update to apply it directly without an installer; active downloads and LAN sharing must stop first. Version 1.1.5 uses the same updater, so installs on 1.1.3 or newer can update themselves directly.'
+    'Pembaruan 1.1.6 diterapkan langsung dari dalam Arus. Instalasi 1.1.3 ke atas bisa memperbarui diri tanpa installer.': 'The 1.1.6 update applies directly inside Arus. Installs on 1.1.3 or newer can update themselves without an installer.',
+    'Versi 1.1.6': 'Version 1.1.6',
+    'Unduh Arus 1.1.6': 'Download Arus 1.1.6',
+    'Versi 1.1.6 · Rilis 2 Desember 2026': 'Version 1.1.6 · Released December 2, 2026',
+    'Bisa. Arus memeriksa rilis lebih baru saat dibuka, tiap 6 jam selama berjalan, dan saat kamu menekan Check now. Pengecekan otomatis bisa dimatikan di Behaviour. Jika ada versi baru, popup muncul saat aplikasi dibuka dan Arus mengunduh paket yang tanda tangannya valid di latar belakang. Tekan Restart & update untuk menerapkannya langsung tanpa installer; unduhan aktif dan berbagi LAN harus dihentikan lebih dulu. Versi 1.1.6 memakai updater yang sama, jadi instalasi 1.1.3 ke atas bisa langsung memperbarui diri.': 'Yes. Arus checks for newer releases at launch, every 6 hours while running, and when you press Check now. Automatic checks can be turned off in Behaviour. When a new version is available, a popup appears at launch and Arus downloads the validly signed package in the background. Press Restart & update to apply it directly without an installer; active downloads and LAN sharing must stop first. Version 1.1.6 uses the same updater, so installs on 1.1.3 or newer can update themselves directly.'
   });
 
   const RULES = [

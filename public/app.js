@@ -141,6 +141,7 @@
     lastClipboard: '',
     source: null,
     setupPoll: 0,
+    browserExt: null,
     supportAmount: 25000,
     update: {
       status: 'idle',
@@ -335,6 +336,8 @@
     extPath: $('#ext-path'),
     openExtension: $('#open-extension'),
     extOpenBrowser: $('#ext-open-browser'),
+    autoExtCard: $('#auto-ext-card'),
+    autoExtList: $('#auto-ext-list'),
     setupDialog: $('#setup-dialog'),
     setupExtPath: $('#setup-ext-path'),
     setupOpenBrowser: $('#setup-open-browser'),
@@ -344,6 +347,8 @@
     setupDone: $('#setup-done'),
     setupStatus: $('#setup-status'),
     setupStatusCopy: $('#setup-status-copy'),
+    setupAuto: $('#setup-auto'),
+    setupAutoList: $('#setup-auto-list'),
     supportDialog: $('#support-dialog'),
     supportAmount: $('#support-amount'),
     supportAmountHint: $('#support-amount-hint'),
@@ -983,7 +988,7 @@
 
   function populateAbout() {
     const meta = state.meta;
-    const version = meta?.version || '1.1.5';
+    const version = meta?.version || '1.1.6';
     if (els.aboutVersion) els.aboutVersion.textContent = `v${version}`;
     if (els.aboutVersionRow) els.aboutVersionRow.textContent = version;
     if (els.aboutEngine) els.aboutEngine.textContent = meta?.engine ? `${meta.engine} · axum` : 'Rust · axum';
@@ -1051,6 +1056,7 @@
   function openSetupDialog() {
     if (!els.setupDialog || !state.meta?.extensionExists) return;
     updateExtensionStatus();
+    refreshBrowserIntegration();
     if (!els.setupDialog.open) els.setupDialog.showModal();
     startSetupPolling();
   }
@@ -1086,6 +1092,113 @@
       toast({ icon: 'i-copy', title: 'Extension path copied', timeout: 2400 });
     } catch {
       toast({ icon: 'i-alert', title: 'Could not copy the path' });
+    }
+  }
+
+  async function refreshBrowserIntegration() {
+    try {
+      state.browserExt = await api('/api/browser-integration');
+    } catch {
+      /* older engine builds and offline boots keep the manual flow */
+    }
+    renderBrowserIntegration();
+    return state.browserExt;
+  }
+
+  function browserAutoRow(browser) {
+    const row = document.createElement('div');
+    row.className = 'auto-ext-item';
+    const info = document.createElement('div');
+    info.className = 'auto-ext-info';
+    const name = document.createElement('strong');
+    name.textContent = browser.name;
+    const note = document.createElement('small');
+    if (browser.enabled) {
+      note.textContent = browser.detected
+        ? 'Installed. Restart the browser if it is open.'
+        : 'Installed. Open the browser to finish.';
+    } else if (browser.detected) {
+      note.textContent = 'Ready to add Arus Capture.';
+    } else {
+      note.textContent = 'Not found on this PC.';
+    }
+    info.append(name, note);
+    row.appendChild(info);
+    if (browser.enabled) {
+      const pill = document.createElement('span');
+      pill.className = 'status-pill is-on auto-ext-pill';
+      const label = document.createElement('span');
+      label.textContent = 'Installed';
+      pill.append(document.createElement('i'), label);
+      row.appendChild(pill);
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'ghost';
+      remove.dataset.browserAction = 'disable';
+      remove.dataset.browser = browser.id;
+      remove.textContent = 'Remove';
+      row.appendChild(remove);
+    } else {
+      const install = document.createElement('button');
+      install.type = 'button';
+      install.className = 'primary';
+      install.dataset.browserAction = 'enable';
+      install.dataset.browser = browser.id;
+      install.textContent = 'Install';
+      install.disabled = !browser.detected;
+      row.appendChild(install);
+    }
+    return row;
+  }
+
+  function renderBrowserIntegration() {
+    const data = state.browserExt;
+    const supported = Boolean(data?.supported && data?.storeReady);
+    const browsers = Array.isArray(data?.browsers) ? data.browsers.filter((item) => item.storeReady) : [];
+    const show = supported && browsers.length > 0;
+    if (els.autoExtCard) els.autoExtCard.hidden = !show;
+    if (els.setupAuto) els.setupAuto.hidden = !show;
+    if (els.autoExtList) {
+      els.autoExtList.replaceChildren(...browsers.map(browserAutoRow));
+    }
+    if (els.setupAutoList) {
+      const compact = browsers.filter((item) => item.detected || item.enabled);
+      els.setupAutoList.replaceChildren(...compact.map(browserAutoRow));
+    }
+  }
+
+  async function handleBrowserIntegrationClick(event) {
+    const button = event.target.closest('[data-browser-action]');
+    if (!button) return;
+    const browserId = button.dataset.browser;
+    const action = button.dataset.browserAction;
+    const name = state.browserExt?.browsers?.find((item) => item.id === browserId)?.name || 'Browser';
+    button.disabled = true;
+    try {
+      const result = await api(`/api/browser-integration/${action}`, {
+        method: 'POST',
+        body: { browser: browserId }
+      });
+      state.browserExt = result;
+      if (action === 'enable') {
+        toast({
+          icon: 'i-check',
+          title: 'Install approved',
+          body: `${name} adds Arus Capture the next time it starts.`,
+          timeout: 6000
+        });
+      } else {
+        toast({
+          icon: 'i-info',
+          title: 'Install removed',
+          body: `${name} removes Arus Capture the next time it starts.`,
+          timeout: 6000
+        });
+      }
+    } catch (err) {
+      toast({ icon: 'i-alert', title: 'Could not update the browser', body: err.message, timeout: 6000 });
+    } finally {
+      renderBrowserIntegration();
     }
   }
 
@@ -1208,7 +1321,7 @@
     renderUpdateDialog();
     if (!els.updateTitle || !els.updateNote) return;
     const info = state.update;
-    const current = info.current || state.meta?.version || '1.1.5';
+    const current = info.current || state.meta?.version || '1.1.6';
     if (els.updateDownload) {
       els.updateDownload.hidden = true;
       els.updateDownload.disabled = false;
@@ -1605,6 +1718,7 @@
     if (next === 'capture') {
       updateExtensionStatus();
       refreshMetaQuiet();
+      refreshBrowserIntegration();
     }
   }
 
@@ -3642,6 +3756,8 @@
     els.updateLater.addEventListener('click', closeUpdateDialog);
     els.updateGo.addEventListener('click', handleUpdateAction);
     els.extOpenBrowser.addEventListener('click', openExtensionBrowser);
+    els.autoExtList?.addEventListener('click', handleBrowserIntegrationClick);
+    els.setupAutoList?.addEventListener('click', handleBrowserIntegrationClick);
     els.setupOpenBrowser.addEventListener('click', openExtensionBrowser);
     els.setupCopyPath.addEventListener('click', copyExtensionPath);
     els.setupCheck.addEventListener('click', async () => {

@@ -4804,6 +4804,82 @@ body {
   font-size: 11px;
 }
 
+.auto-ext {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0 2px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+
+.auto-ext-head h4 {
+  margin: 0;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.auto-ext-head p {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.auto-ext-list {
+  display: grid;
+  gap: 6px;
+}
+
+.auto-ext-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.auto-ext-info {
+  display: grid;
+  flex: 1;
+  gap: 1px;
+  min-width: 0;
+}
+
+.auto-ext-info strong {
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.auto-ext-info small {
+  color: var(--muted);
+  font-size: 10.5px;
+}
+
+.auto-ext-item .primary,
+.auto-ext-item .ghost {
+  flex-shrink: 0;
+  height: 26px;
+  padding: 0 10px;
+  font-size: 10.5px;
+}
+
+.auto-ext-pill {
+  flex-shrink: 0;
+}
+
+.auto-ext .field-hint {
+  margin: 0;
+}
+
+.setup-auto {
+  margin: 10px 0 2px;
+}
+
 .setup-modal {
   width: min(560px, calc(100vw - 32px));
 }

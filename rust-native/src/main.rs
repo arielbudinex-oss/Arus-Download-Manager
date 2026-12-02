@@ -1,6 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod app_update;
+mod browser_ext;
 mod dash;
 mod dashtask;
 mod engine;

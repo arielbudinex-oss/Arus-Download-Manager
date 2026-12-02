@@ -72,7 +72,7 @@ dependencies = [
 
 [[package]]
 name = "arus-native"
-version = "1.1.5"
+version = "1.1.6"
 dependencies = [
  "aes",
  "argon2",
@@ -103,6 +103,7 @@ dependencies = [
  "url",
  "uuid",
  "windows-sys 0.61.2",
+ "winreg",
  "zip",
 ]
 
