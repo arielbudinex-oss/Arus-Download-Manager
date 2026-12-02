@@ -1,0 +1,31 @@
+# Konvensi tata letak dasar.
+#
+# Diukur dari baris ber-indentasi di seluruh sumber: langkah 2 spasi dan LF
+# dominan, dan `.gitattributes` sudah menormalkan teks ke LF di repo. Berkas ini
+# hanya mencatat gaya itu untuk editor; tidak ada reformasi massal yang
+# dimaksudkan.
+#
+# Kenapa tidak eslint/prettier: keduanya tidak terpasang dan penambahan
+# dependency tidak diizinkan. Yang bisa dijalankan sekarang hanya test bawaan
+# Node (`npm test`, `npm run test:engine`).
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+indent_style = space
+indent_size = 2
+
+# Spasi akhir tidak dihapus otomatis supaya simpanan biasa tidak memicu diff besar.
+trim_trailing_whitespace = false
+
+[*.md]
+trim_trailing_whitespace = false
+
+[*.{yml,yaml}]
+indent_size = 2
+
+# Berkas hasil build/rakitan tidak pernah didekati formatter.
+[{dist,dist-native,node_modules}/**]
+indent_style = unset
