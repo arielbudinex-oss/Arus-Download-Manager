@@ -185,6 +185,31 @@ function validateUrl(value) {
   return url.toString();
 }
 
+// Batas produk: Arus tidak mengunduh video YouTube, termasuk lewat berkas
+// googlevideo.com. Guard yang sama sudah ada di extension/background.js:70 dan
+// rust-native/src/model.rs:15; mesin JS ini dipakai aplikasi Electron
+// (electron/main.js:111 memuat UI dari server ini), jadi tanpa guard di sini
+// tautan YouTube masih bisa masuk lewat tempel-URL di jendela utama.
+const PROTECTED_VIDEO_MESSAGE =
+  'YouTube video streams are protected and cannot be downloaded by Arus. Send a direct video, HLS, or DASH link instead.';
+
+function isProtectedVideoUrl(value) {
+  try {
+    const host = new URL(value).hostname.toLowerCase().replace(/\.+$/, '').replace(/^www\./, '');
+    return (
+      host === 'youtu.be' ||
+      host === 'youtube.com' ||
+      host.endsWith('.youtube.com') ||
+      host === 'youtube-nocookie.com' ||
+      host.endsWith('.youtube-nocookie.com') ||
+      host === 'googlevideo.com' ||
+      host.endsWith('.googlevideo.com')
+    );
+  } catch {
+    return false;
+  }
+}
+
 function isHlsUrl(url) {
   return /\.m3u8(?:[?#]|$)/i.test(url);
 }
@@ -452,6 +477,7 @@ class DownloadEngine {
 
   async add(input) {
     const url = validateUrl(input.url);
+    if (isProtectedVideoUrl(url)) throw new Error(PROTECTED_VIDEO_MESSAGE);
     const startAt = normalizeStartAt(input.startAt);
     const duplicate = this.store.data.downloads.find(
       (d) => d.url === url && ['queued', 'downloading', 'paused'].includes(d.status)

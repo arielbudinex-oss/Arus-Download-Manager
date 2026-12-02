@@ -439,8 +439,17 @@ function createApp({ dataDir, downloadsDir, port = 4477 } = {}) {
         return serveFile(res, path.join(PUBLIC_DIR, 'index.html'));
       }
 
-      if (/^\/(app\.js|styles\.css|theme\.css)$/.test(url.pathname)) {
+      if (/^\/(app\.js|i18n\.js|styles\.css|theme\.css)$/.test(url.pathname)) {
         return serveFile(res, path.join(PUBLIC_DIR, url.pathname.slice(1)));
+      }
+
+      // public/index.html:1183-1185 memuat /vendor/qrcode.js, /vendor/qris.js,
+      // dan /i18n.js. UI disajikan lewat server ini (electron/main.js:111), jadi
+      // berkas yang tidak ada di daftar di atas berakhir 404: terjemahan dan
+      // berbagi/QR diam-diam mati. Rust-nya sudah melayani keduanya
+      // (rust-native/src/server.rs:105-111).
+      if (/^\/vendor\/[A-Za-z0-9._-]+\.js$/.test(url.pathname)) {
+        return serveFile(res, path.join(PUBLIC_DIR, 'vendor', path.basename(url.pathname)));
       }
 
       return json(res, 404, { error: 'Not found' });

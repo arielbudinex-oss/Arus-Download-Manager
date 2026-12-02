@@ -271,8 +271,14 @@ if (!gotLock) {
 } else {
   app.on('second-instance', (_event, argv) => {
     const url = argv.find((arg) => /^https?:\/\//i.test(arg)) || null;
+    // Kalau jendela belum ada, showWindow() membuat baru secara async
+    // (function showWindow di atas) sehingga 'add-link' di bawah terkirim ke
+    // halaman yang belum selesai dimuat dan tautannya hilang tanpa jejak.
+    // Titipkan ke pendingUrl supaya 'did-finish-load' yang mengirimkannya.
+    const perluJendelaBaru = !mainWindow || mainWindow.isDestroyed();
+    if (url && perluJendelaBaru) pendingUrl = url;
     showWindow();
-    if (url) sendToRenderer('add-link', url);
+    if (url && !perluJendelaBaru) sendToRenderer('add-link', url);
   });
 
   app.whenReady().then(async () => {
