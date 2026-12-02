@@ -2711,3 +2711,83 @@ thead th.col-arus { color: var(--brand); }
   .news-version { font-size: 44px; }
 }
 
+/* ============================================================= motion lab
+   Original vanilla takes on the React Bits catalogue. The hero grows a
+   filament field, the screenshot tilts with a moving glare, the download
+   button throws sparks, and the marquee answers scroll velocity. No
+   upstream component code is copied; attribution for earlier adaptations
+   stays in THIRD_PARTY_NOTICES.md. */
+
+.hero-threads {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.9;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 14%, #000 72%, transparent 98%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 14%, #000 72%, transparent 98%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .js .hero-title .line-inner {
+    animation: hero-line-in 1.25s var(--ease) both;
+  }
+  .js .hero-title .line:nth-child(2) .line-inner { animation-delay: 0.14s; }
+}
+@keyframes hero-line-in {
+  from { opacity: 0; transform: translate3d(0, 32px, 0); filter: blur(7px); }
+  to { opacity: 1; transform: none; filter: blur(0); }
+}
+
+.hero-visual { perspective: 1200px; }
+.shot { transform-style: preserve-3d; }
+.shot.is-tilting { transition: box-shadow 0.5s ease, border-color 0.3s ease; }
+.shot-glare {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(520px circle at var(--glare-x, 50%) var(--glare-y, 40%), rgba(255, 255, 255, 0.13), transparent 62%);
+  mix-blend-mode: screen;
+  transition: opacity 0.3s ease;
+}
+.shot.is-tilting .shot-glare { opacity: 1; }
+
+.spark-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .page-home .closing::after {
+    content: "";
+    position: absolute;
+    inset: -30% -10% auto;
+    height: 130%;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(52% 62% at 78% 0%, rgba(255, 255, 255, 0.1), transparent 68%),
+      radial-gradient(38% 48% at 22% 6%, rgba(255, 255, 255, 0.05), transparent 70%);
+    filter: blur(26px);
+    animation: closing-breathe 15s ease-in-out infinite alternate;
+  }
+}
+@keyframes closing-breathe {
+  to { transform: translate3d(-3%, 4%, 0) scale(1.06); opacity: 0.72; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js .hero-title .line-inner { animation: none; }
+  .shot-glare { display: none; }
+  .page-home .closing::after { display: none; }
+}
+

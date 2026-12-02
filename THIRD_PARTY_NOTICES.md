@@ -39,6 +39,13 @@ website, not a standalone component distribution. React, GSAP, ambient effects,
 noise, proximity fields and continuous gradient loops are not included. The
 parallel-download explanation is original site code.
 
+The hero filament field, pointer depth tilt with moving glare, click spark
+burst on download buttons, scroll-velocity ticker and closing glow in
+`site/app.js` and `site/styles.css` are original implementations written for
+this site. Their direction was informed by the public React Bits gallery
+(Threads, Tilted Card, Click Spark, Scroll Velocity); no React Bits Pro or
+upstream component source was copied.
+
 The upstream license is **MIT + Commons Clause License Condition v1.0**, not
 unmodified MIT. It permits incorporation into an application, website or product,
 including commercial use, but restricts sale, sublicensing and redistribution of
