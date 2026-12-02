@@ -368,15 +368,15 @@
   });
 
   Object.assign(DICT, {
-    'Arus 1.1.6: fondasi pemasangan ekstensi sekali klik.': 'Arus 1.1.6: groundwork for one-click extension install.',
-    'Rilis 2 Desember 2026. Arus menyiapkan pemasangan ekstensi browser sekali klik. Setelah Arus Capture tersedia di Chrome Web Store dan Edge Add-ons, persetujuan sekali di Settings > Capture cukup untuk memasangnya otomatis. Ekstensi 1.4.1 tidak berubah.': 'Released December 2, 2026. Arus prepares one-click browser extension install. Once Arus Capture is available on the Chrome Web Store and Edge Add-ons, a single approval in Settings > Capture is enough to install it automatically. Extension 1.4.1 is unchanged.',
-    '2 Desember 2026': 'December 2, 2026',
-    'Satu izin, ekstensi terpasang': 'One approval, extension installed',
-    'Saat Arus Capture sudah terbit di toko browser, cukup setujui sekali di Settings > Capture. Chrome atau Edge memasangnya sendiri saat dibuka berikutnya, tanpa membuka halaman toko.': 'Once Arus Capture is live on the browser stores, approve it once in Settings > Capture. Chrome or Edge installs it on its next start, without opening the store page.',
-    'Status ekstensi per browser': 'Extension status per browser',
-    'Kartu Capture menampilkan Chrome dan Edge yang terdeteksi beserta status pasangannya. Tombol yang sama bisa mencabut pemasangan kapan saja.': 'The Capture card lists detected Chrome and Edge with their install state. The same button can remove the install at any time.',
-    'Alur manual tetap ada': 'Manual flow stays',
-    'Selama ekstensi belum ada di toko, langkah Load unpacked di panduan tetap berlaku. Folder extension juga masih ikut di installer dan paket update.': 'While the extension is not yet in the stores, the Load unpacked steps in the guide still apply. The extension folder also stays inside the installer and update package.',
+    'Arus 1.1.7: kepekatan kaca kini bisa kamu atur sendiri.': 'Arus 1.1.7: set your own glass strength.',
+    'Rilis 3 Desember 2026. Kepekatan kaca mendapat slider, sisa tampilan di tepi jendela pada sebagian PC dihilangkan, dan istilah seperti Liquid glass tidak lagi dipaksa diterjemahkan. Ekstensi 1.4.1 tidak berubah.': 'Released December 3, 2026. Glass strength gets a slider, leftover rendering at window edges on some PCs is gone, and terms like Liquid glass are no longer force-translated. Extension 1.4.1 is unchanged.',
+    '3 Desember 2026': 'December 3, 2026',
+    'Kepekatan kaca diatur sendiri': 'Glass strength, set by you',
+    'Di Settings > Appearance ada slider Kepekatan kaca dari 20 sampai 100 persen, dengan 62 sebagai nilai awal. Naikkan saat wallpaper terlalu ramai, turunkan saat ingin desktop lebih terlihat.': 'Settings > Appearance now has a Glass strength slider from 20 to 100 percent, starting at 62. Raise it when the wallpaper is busy, lower it when you want the desktop to show through.',
+    'Tepi jendela bersih': 'Clean window edges',
+    'Lapisan latar yang menempel saat halaman digulir dan blur pada permukaan daftar dilepas. Di PC yang sebelumnya menyisakan potongan daftar di sisi jendela, tepinya kini bersih.': 'The background layer that stuck while scrolling and the blur on list surfaces are removed. On PCs that used to leave slivers of the list at the window sides, the edges are now clean.',
+    'Istilah yang dibiarkan apa adanya': 'Terms left as they are',
+    'Liquid glass, Tinted, dan Clear tidak lagi dipaksa jadi bahasa Indonesia. Teks bantuan di Appearance juga ditulis ulang supaya lebih jelas.': 'Liquid glass, Tinted, and Clear are no longer forced into Indonesian. The helper text in Appearance is also rewritten to be clearer.',
     'Alur pembaruan Arus': 'Arus update flow',
     'Cek saat dibuka': 'Check at launch',
     'Arus menanyakan rilis terbaru ke GitHub saat aplikasi dibuka dan tiap 6 jam selama berjalan.': 'Arus asks GitHub for the latest release when the app opens and every 6 hours while it runs.',
@@ -384,11 +384,12 @@
     'Paket ZIP diunduh di latar belakang, dicek tanda tangannya, lalu fingerprint SHA-256 ditampilkan.': 'The ZIP package downloads in the background, its signature is checked, then its SHA-256 fingerprint is shown.',
     'Restart dan pakai': 'Restart and use',
     'Arus menutup, menyalin versi baru, lalu membuka lagi dengan data dan antrean yang sama.': 'Arus closes, copies the new version, then reopens with the same data and queue.',
-    'Pembaruan 1.1.6 diterapkan langsung dari dalam Arus. Instalasi 1.1.3 ke atas bisa memperbarui diri tanpa installer.': 'The 1.1.6 update applies directly inside Arus. Installs on 1.1.3 or newer can update themselves without an installer.',
-    'Versi 1.1.6': 'Version 1.1.6',
-    'Unduh Arus 1.1.6': 'Download Arus 1.1.6',
-    'Versi 1.1.6 · Rilis 2 Desember 2026': 'Version 1.1.6 · Released December 2, 2026',
-    'Bisa. Arus memeriksa rilis lebih baru saat dibuka, tiap 6 jam selama berjalan, dan saat kamu menekan Check now. Pengecekan otomatis bisa dimatikan di Behaviour. Jika ada versi baru, popup muncul saat aplikasi dibuka dan Arus mengunduh paket yang tanda tangannya valid di latar belakang. Tekan Restart & update untuk menerapkannya langsung tanpa installer; unduhan aktif dan berbagi LAN harus dihentikan lebih dulu. Versi 1.1.6 memakai updater yang sama, jadi instalasi 1.1.3 ke atas bisa langsung memperbarui diri.': 'Yes. Arus checks for newer releases at launch, every 6 hours while running, and when you press Check now. Automatic checks can be turned off in Behaviour. When a new version is available, a popup appears at launch and Arus downloads the validly signed package in the background. Press Restart & update to apply it directly without an installer; active downloads and LAN sharing must stop first. Version 1.1.6 uses the same updater, so installs on 1.1.3 or newer can update themselves directly.'
+    'Pembaruan 1.1.7 diterapkan langsung dari dalam Arus. Instalasi 1.1.3 ke atas bisa memperbarui diri tanpa installer.': 'The 1.1.7 update applies directly inside Arus. Installs on 1.1.3 or newer can update themselves without an installer.',
+    'Dialog pembaruan Arus menampilkan versi 1.1.7 siap dipasang dengan tombol Restart and update.': 'The Arus update dialog showing version 1.1.7 ready to install with a Restart and update button.',
+    'Versi 1.1.7': 'Version 1.1.7',
+    'Unduh Arus 1.1.7': 'Download Arus 1.1.7',
+    'Versi 1.1.7 · Rilis 3 Desember 2026': 'Version 1.1.7 · Released December 3, 2026',
+    'Bisa. Arus memeriksa rilis lebih baru saat dibuka, tiap 6 jam selama berjalan, dan saat kamu menekan Check now. Pengecekan otomatis bisa dimatikan di Behaviour. Jika ada versi baru, popup muncul saat aplikasi dibuka dan Arus mengunduh paket yang tanda tangannya valid di latar belakang. Tekan Restart & update untuk menerapkannya langsung tanpa installer; unduhan aktif dan berbagi LAN harus dihentikan lebih dulu. Versi 1.1.7 memakai updater yang sama, jadi instalasi 1.1.3 ke atas bisa langsung memperbarui diri.': 'Yes. Arus checks for newer releases at launch, every 6 hours while running, and when you press Check now. Automatic checks can be turned off in Behaviour. When a new version is available, a popup appears at launch and Arus downloads the validly signed package in the background. Press Restart & update to apply it directly without an installer; active downloads and LAN sharing must stop first. Version 1.1.7 uses the same updater, so installs on 1.1.3 or newer can update themselves directly.'
   });
 
   const RULES = [

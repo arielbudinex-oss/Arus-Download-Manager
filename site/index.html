@@ -34,7 +34,7 @@
   "description": "Download manager Rust dan Tauri untuk Windows. Multi-koneksi, HLS/DASH, jadwal unduhan, verifikasi SHA-256, dan berbagi folder lewat Wi-Fi lokal.",
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "IDR" },
   "license": "https://opensource.org/licenses/MIT",
-  "downloadUrl": "https://github.com/arielbudinex-oss/Arus-Download-Manager/releases/latest/download/Arus_1.1.6_x64-setup.exe"
+  "downloadUrl": "https://github.com/arielbudinex-oss/Arus-Download-Manager/releases/latest/download/Arus_1.1.7_x64-setup.exe"
 }
 </script>
 </head>
@@ -61,7 +61,7 @@
         <button type="button" data-lang-value="id" class="is-active" aria-pressed="true">ID</button>
         <button type="button" data-lang-value="en" aria-pressed="false">EN</button>
       </div>
-      <a class="btn btn-sm" href="https://github.com/arielbudinex-oss/Arus-Download-Manager/releases/latest/download/Arus_1.1.6_x64-setup.exe" data-download>
+      <a class="btn btn-sm" href="https://github.com/arielbudinex-oss/Arus-Download-Manager/releases/latest/download/Arus_1.1.7_x64-setup.exe" data-download>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10.5M7.8 10.3 12 14.5l4.2-4.2M5 19h14"/></svg>
         Unduh
       </a>
@@ -84,10 +84,9 @@
 <main id="main">
   <section class="hero">
     <div class="hero-aura" aria-hidden="true">
+      <canvas class="hero-silk" id="hero-silk" aria-hidden="true"></canvas>
       <span class="aura aura--blue"></span>
       <span class="aura aura--amber"></span>
-      <span class="hero-grid-lines"></span>
-      <canvas class="hero-threads" id="hero-threads" aria-hidden="true"></canvas>
     </div>
     <div class="wrap hero-top">
       <h1 class="hero-title">
@@ -100,7 +99,7 @@
       <div class="hero-copy">
         <p class="lede reveal" style="--d:.34s">Arus membagi satu file jadi beberapa bagian, mengunduhnya bersamaan, dan menulis tiap bagian langsung ke disk. Installer 5,2 MB karena antarmukanya memakai WebView2 yang sudah terpasang di Windows, bukan browser bawaan sendiri.</p>
         <div class="hero-actions reveal" style="--d:.4s">
-          <a class="btn btn-primary btn-lg magnetic beam" href="https://github.com/arielbudinex-oss/Arus-Download-Manager/releases/latest/download/Arus_1.1.6_x64-setup.exe" data-download>
+          <a class="btn btn-primary btn-lg magnetic beam" href="https://github.com/arielbudinex-oss/Arus-Download-Manager/releases/latest/download/Arus_1.1.7_x64-setup.exe" data-download>
             <span class="magnetic-inner">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10.5M7.8 10.3 12 14.5l4.2-4.2M5 19h14"/></svg>
               <span class="btn-label">Unduh untuk Windows</span>
@@ -113,7 +112,7 @@
           </a>
         </div>
         <p class="hero-meta reveal" style="--d:.46s">
-          <span>Versi 1.1.6</span>
+          <span>Versi 1.1.7</span>
           <span class="meta-sep" aria-hidden="true"></span>
           <span>Lisensi MIT</span>
           <span class="meta-sep" aria-hidden="true"></span>
@@ -126,7 +125,7 @@
           <span class="spotlight-edge" aria-hidden="true"></span>
           <figcaption class="shot-bar">
             <span>Antrean unduhan</span>
-            <span>Arus 1.1.6</span>
+            <span>Arus 1.1.7</span>
           </figcaption>
           <div class="shot-media">
             <img src="assets/app-main.png" width="1440" height="900" alt="Tampilan Arus: antrean unduhan dengan satu transfer aktif, kartu throughput, dan riwayat unduhan selesai." fetchpriority="high">
@@ -199,32 +198,32 @@
     <header class="section-head split reveal">
       <div class="section-head-main">
         <p class="eyebrow">Apa yang baru</p>
-        <h2 id="news-title">Arus 1.1.6: fondasi pemasangan ekstensi sekali klik.</h2>
+        <h2 id="news-title">Arus 1.1.7: kepekatan kaca kini bisa kamu atur sendiri.</h2>
       </div>
-      <p class="section-sub">Rilis 2 Desember 2026. Arus menyiapkan pemasangan ekstensi browser sekali klik. Setelah Arus Capture tersedia di Chrome Web Store dan Edge Add-ons, persetujuan sekali di Settings > Capture cukup untuk memasangnya otomatis. Ekstensi 1.4.1 tidak berubah.</p>
+      <p class="section-sub">Rilis 3 Desember 2026. Kepekatan kaca mendapat slider, sisa tampilan di tepi jendela pada sebagian PC dihilangkan, dan istilah seperti Liquid glass tidak lagi dipaksa diterjemahkan. Ekstensi 1.4.1 tidak berubah.</p>
     </header>
 
     <div class="news-layout">
       <article class="news-lead reveal">
         <div class="news-meta">
-          <span class="news-version">1.1.6</span>
-          <span class="news-date">2 Desember 2026</span>
+          <span class="news-version">1.1.7</span>
+          <span class="news-date">3 Desember 2026</span>
         </div>
         <ul class="news-list">
           <li class="news-item">
-            <h3>Satu izin, ekstensi terpasang</h3>
-            <p>Saat Arus Capture sudah terbit di toko browser, cukup setujui sekali di Settings > Capture. Chrome atau Edge memasangnya sendiri saat dibuka berikutnya, tanpa membuka halaman toko.</p>
+            <h3>Kepekatan kaca diatur sendiri</h3>
+            <p>Di Settings &gt; Appearance ada slider Kepekatan kaca dari 20 sampai 100 persen, dengan 62 sebagai nilai awal. Naikkan saat wallpaper terlalu ramai, turunkan saat ingin desktop lebih terlihat.</p>
           </li>
           <li class="news-item">
-            <h3>Status ekstensi per browser</h3>
-            <p>Kartu Capture menampilkan Chrome dan Edge yang terdeteksi beserta status pasangannya. Tombol yang sama bisa mencabut pemasangan kapan saja.</p>
+            <h3>Tepi jendela bersih</h3>
+            <p>Lapisan latar yang menempel saat halaman digulir dan blur pada permukaan daftar dilepas. Di PC yang sebelumnya menyisakan potongan daftar di sisi jendela, tepinya kini bersih.</p>
           </li>
           <li class="news-item">
-            <h3>Alur manual tetap ada</h3>
-            <p>Selama ekstensi belum ada di toko, langkah Load unpacked di panduan tetap berlaku. Folder extension juga masih ikut di installer dan paket update.</p>
+            <h3>Istilah yang dibiarkan apa adanya</h3>
+            <p>Liquid glass, Tinted, dan Clear tidak lagi dipaksa jadi bahasa Indonesia. Teks bantuan di Appearance juga ditulis ulang supaya lebih jelas.</p>
           </li>
         </ul>
-        <a class="news-link" href="https://github.com/arielbudinex-oss/Arus-Download-Manager/releases/tag/v1.1.6" target="_blank" rel="noopener">
+        <a class="news-link" href="https://github.com/arielbudinex-oss/Arus-Download-Manager/releases/tag/v1.1.7" target="_blank" rel="noopener">
           Baca catatan rilis
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
         </a>
@@ -232,9 +231,9 @@
 
       <figure class="news-shot reveal">
         <div class="news-phone">
-          <img src="assets/update-ready.png" width="620" height="275" alt="Dialog pembaruan Arus menampilkan paket yang sudah diunduh dan diverifikasi serta tombol Restart and update." loading="lazy">
+          <img src="assets/update-dialog-1.1.7.png" width="904" height="878" alt="Dialog pembaruan Arus menampilkan versi 1.1.7 siap dipasang dengan tombol Restart and update." loading="lazy">
         </div>
-        <figcaption>Pembaruan 1.1.6 diterapkan langsung dari dalam Arus. Instalasi 1.1.3 ke atas bisa memperbarui diri tanpa installer.</figcaption>
+        <figcaption>Pembaruan 1.1.7 diterapkan langsung dari dalam Arus. Instalasi 1.1.3 ke atas bisa memperbarui diri tanpa installer.</figcaption>
       </figure>
     </div>
 
@@ -601,7 +600,7 @@
             <span class="guide-time">±1 menit</span>
           </header>
           <ol class="guide-list">
-            <li>Tekan Unduh untuk Windows di halaman ini. Installer <code>Arus_1.1.6_x64-setup.exe</code> berukuran sekitar 5,2 MB.</li>
+            <li>Tekan Unduh untuk Windows di halaman ini. Installer <code>Arus_1.1.7_x64-setup.exe</code> berukuran sekitar 5,2 MB.</li>
             <li>Jalankan installer. Karena belum ditandatangani, Windows SmartScreen bisa meminta konfirmasi: pilih More info, lalu Run anyway.</li>
             <li>Ikuti proses pemasangan. Setelah selesai, Arus terbuka dan tetap tersedia di tray meski jendelanya ditutup.</li>
             <li>Panduan ekstensi muncul sekali setelah setup. Kamu bisa mengikutinya langsung, atau menutupnya dan membuka Pengaturan → Tangkapan browser kapan saja.</li>
@@ -753,7 +752,7 @@
       </details>
       <details class="reveal" style="--d:.12s">
         <summary>Apakah Arus mengecek versi terbaru?</summary>
-        <p>Bisa. Arus memeriksa rilis lebih baru saat dibuka, tiap 6 jam selama berjalan, dan saat kamu menekan Check now. Pengecekan otomatis bisa dimatikan di Behaviour. Jika ada versi baru, popup muncul saat aplikasi dibuka dan Arus mengunduh paket yang tanda tangannya valid di latar belakang. Tekan Restart &amp; update untuk menerapkannya langsung tanpa installer; unduhan aktif dan berbagi LAN harus dihentikan lebih dulu. Versi 1.1.6 memakai updater yang sama, jadi instalasi 1.1.3 ke atas bisa langsung memperbarui diri.</p>
+        <p>Bisa. Arus memeriksa rilis lebih baru saat dibuka, tiap 6 jam selama berjalan, dan saat kamu menekan Check now. Pengecekan otomatis bisa dimatikan di Behaviour. Jika ada versi baru, popup muncul saat aplikasi dibuka dan Arus mengunduh paket yang tanda tangannya valid di latar belakang. Tekan Restart &amp; update untuk menerapkannya langsung tanpa installer; unduhan aktif dan berbagi LAN harus dihentikan lebih dulu. Versi 1.1.7 memakai updater yang sama, jadi instalasi 1.1.3 ke atas bisa langsung memperbarui diri.</p>
       </details>
       <details class="reveal" style="--d:.16s">
         <summary>Bagaimana cara melaporkan bug?</summary>
@@ -795,16 +794,16 @@
       </div>
       <div class="closing-side">
         <div class="closing-actions">
-          <a class="btn btn-primary btn-lg magnetic beam" href="https://github.com/arielbudinex-oss/Arus-Download-Manager/releases/latest/download/Arus_1.1.6_x64-setup.exe" data-download>
+          <a class="btn btn-primary btn-lg magnetic beam" href="https://github.com/arielbudinex-oss/Arus-Download-Manager/releases/latest/download/Arus_1.1.7_x64-setup.exe" data-download>
             <span class="magnetic-inner">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10.5M7.8 10.3 12 14.5l4.2-4.2M5 19h14"/></svg>
-              <span class="btn-label">Unduh Arus 1.1.6</span>
+              <span class="btn-label">Unduh Arus 1.1.7</span>
               <span class="btn-sub">Windows 10/11 · 64-bit · 5,2 MB</span>
             </span>
           </a>
           <a class="btn btn-ghost btn-lg" href="https://discord.gg/K84ebNFJV" target="_blank" rel="noopener">Tanya di Discord</a>
         </div>
-        <p class="final-meta">Versi 1.1.6 · Rilis 2 Desember 2026</p>
+        <p class="final-meta">Versi 1.1.7 · Rilis 3 Desember 2026</p>
       </div>
     </div>
   </section>
@@ -913,7 +912,7 @@
       </div>
       <p class="dialog-fine">Nominal yang kamu pilih dimasukkan ke kode QR. Arus tidak menyimpan data pembayaran. Pembayaran diproses oleh penyedia QRIS dan aplikasi bank atau e-wallet kamu.</p>
       <div class="dialog-actions">
-        <a class="btn btn-ghost" href="https://github.com/arielbudinex-oss/Arus-Download-Manager/releases/latest/download/Arus_1.1.6_x64-setup.exe" data-download-secondary>
+        <a class="btn btn-ghost" href="https://github.com/arielbudinex-oss/Arus-Download-Manager/releases/latest/download/Arus_1.1.7_x64-setup.exe" data-download-secondary>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10.5M7.8 10.3 12 14.5l4.2-4.2M5 19h14"/></svg>
           Unduh ulang installer
         </a>

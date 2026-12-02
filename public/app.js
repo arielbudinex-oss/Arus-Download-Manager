@@ -326,6 +326,9 @@
     setMotion: $('#set-motion'),
     setTransparency: $('#set-transparency'),
     glassPicker: $('#glass-picker'),
+    setGlassStrength: $('#set-glass-strength'),
+    glassStrengthValue: $('#glass-strength-value'),
+    glassRange: $('#glass-range'),
     themePicker: $('#theme-picker'),
     densityPicker: $('#density-picker'),
     settingsTabs: [...document.querySelectorAll('[data-settings-tab]')],
@@ -364,8 +367,6 @@
     updateFrom: $('#update-from'),
     updateTo: $('#update-to'),
     updateProgress: $('#update-progress'),
-    updateProgressTrack: $('#update-progress-track'),
-    updateProgressFill: $('#update-progress-fill'),
     updateProgressLabel: $('#update-progress-label'),
     updateProgressValue: $('#update-progress-value'),
     updateFingerprint: $('#update-fingerprint'),
@@ -893,11 +894,13 @@
   }
 
   function appearanceFrom(prefs) {
+    const strength = Number(prefs?.glassStrength);
     return {
       compactMode: Boolean(prefs?.compactMode),
       reduceMotion: Boolean(prefs?.reduceMotion),
       transparency: prefs?.transparency !== false,
-      glassTint: prefs?.glassTint === 'clear' ? 'clear' : 'tinted'
+      glassTint: prefs?.glassTint === 'clear' ? 'clear' : 'tinted',
+      glassStrength: Number.isFinite(strength) ? Math.min(100, Math.max(20, Math.round(strength))) : 62
     };
   }
 
@@ -906,6 +909,13 @@
     document.documentElement.dataset.density = value.compactMode ? 'compact' : 'comfortable';
     document.documentElement.dataset.motion = value.reduceMotion ? 'reduce' : 'full';
     document.documentElement.dataset.glass = value.transparency ? value.glassTint : 'off';
+    document.documentElement.style.setProperty('--glass-veil', String(value.glassStrength / 100));
+    if (els.setGlassStrength) {
+      els.setGlassStrength.value = String(value.glassStrength);
+      els.setGlassStrength.disabled = !value.transparency;
+      if (els.glassStrengthValue) els.glassStrengthValue.textContent = `${value.glassStrength}%`;
+      if (els.glassRange) els.glassRange.classList.toggle('is-disabled', !value.transparency);
+    }
     if (els.densityPicker) {
       for (const button of els.densityPicker.querySelectorAll('[data-density-value]')) {
         const active = (button.dataset.densityValue === 'compact') === value.compactMode;
@@ -988,7 +998,7 @@
 
   function populateAbout() {
     const meta = state.meta;
-    const version = meta?.version || '1.1.6';
+    const version = meta?.version || '1.1.7';
     if (els.aboutVersion) els.aboutVersion.textContent = `v${version}`;
     if (els.aboutVersionRow) els.aboutVersionRow.textContent = version;
     if (els.aboutEngine) els.aboutEngine.textContent = meta?.engine ? `${meta.engine} · axum` : 'Rust · axum';
@@ -1321,7 +1331,7 @@
     renderUpdateDialog();
     if (!els.updateTitle || !els.updateNote) return;
     const info = state.update;
-    const current = info.current || state.meta?.version || '1.1.6';
+    const current = info.current || state.meta?.version || '1.1.7';
     if (els.updateDownload) {
       els.updateDownload.hidden = true;
       els.updateDownload.disabled = false;
@@ -1412,8 +1422,6 @@
         : info.downloadStatus === 'installing' ? '…' : '100%';
       if (els.updateProgressLabel) els.updateProgressLabel.textContent = label;
       if (els.updateProgressValue) els.updateProgressValue.textContent = value;
-      if (els.updateProgressTrack) els.updateProgressTrack.setAttribute('aria-valuenow', String(Math.round(info.progress)));
-      if (els.updateProgressFill) els.updateProgressFill.style.width = `${info.progress}%`;
     }
     if (els.updateFingerprint && els.updateFingerprintValue) {
       const packageHash = info.fingerprint || '';
@@ -3643,7 +3651,8 @@
       compactMode: Boolean(state.previewAppearance?.compactMode),
       reduceMotion: Boolean(state.previewAppearance?.reduceMotion),
       transparency: appearanceFrom(state.previewAppearance || settings()).transparency,
-      glassTint: appearanceFrom(state.previewAppearance || settings()).glassTint
+      glassTint: appearanceFrom(state.previewAppearance || settings()).glassTint,
+      glassStrength: appearanceFrom(state.previewAppearance || settings()).glassStrength
     };
     els.settingsSave.disabled = true;
     try {
@@ -3954,6 +3963,16 @@
         glassTint: button.dataset.glassValue === 'clear' ? 'clear' : 'tinted'
       };
       applyAppearance();
+      syncBridgeSettings();
+    });
+    els.setGlassStrength.addEventListener('input', () => {
+      state.previewAppearance = {
+        ...appearanceFrom(state.previewAppearance || settings()),
+        glassStrength: Number(els.setGlassStrength.value)
+      };
+      applyAppearance();
+    });
+    els.setGlassStrength.addEventListener('change', () => {
       syncBridgeSettings();
     });
     els.aboutOpenData.addEventListener('click', () => {

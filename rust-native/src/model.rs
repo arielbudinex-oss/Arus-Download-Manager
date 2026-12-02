@@ -57,6 +57,7 @@ pub struct Settings {
     pub reduce_motion: bool,
     pub transparency: bool,
     pub glass_tint: String,
+    pub glass_strength: u32,
 }
 
 impl Default for Settings {
@@ -83,6 +84,7 @@ impl Default for Settings {
             reduce_motion: false,
             transparency: true,
             glass_tint: "tinted".into(),
+            glass_strength: 62,
         }
     }
 }

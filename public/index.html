@@ -787,6 +787,13 @@
                   <button type="button" class="segmented-option is-active" data-glass-value="tinted">Tinted</button>
                   <button type="button" class="segmented-option" data-glass-value="clear">Clear</button>
                 </div>
+                <div class="glass-range" id="glass-range">
+                  <div class="glass-range-head">
+                    <label for="set-glass-strength">Glass strength</label>
+                    <output id="glass-strength-value" for="set-glass-strength">62%</output>
+                  </div>
+                  <input type="range" id="set-glass-strength" min="20" max="100" step="1" value="62">
+                </div>
                 <p class="field-hint">Tinted keeps text readable over bright wallpapers. Clear lets more of the desktop show through.</p>
               </div>
             </section>
@@ -837,7 +844,7 @@
               <div class="about-hero">
                 <img class="about-mark" src="/assets/icon-128.png" alt="">
                 <div>
-                  <h3>Arus <span class="about-version" id="about-version">v1.1.6</span></h3>
+                  <h3>Arus <span class="about-version" id="about-version">v1.1.7</span></h3>
                   <p>A quiet download manager for Windows.</p>
                   <p class="powered-by" translate="no">Powered by Xinet Group</p>
                 </div>
@@ -1058,7 +1065,7 @@
             <div class="update-versions">
               <div><span>You are on</span><strong id="update-from">1.1.3</strong></div>
               <svg class="icon update-arrow" aria-hidden="true"><use href="#i-right"/></svg>
-              <div><span>Latest version</span><strong id="update-to">1.1.6</strong></div>
+              <div><span>Latest version</span><strong id="update-to">1.1.7</strong></div>
             </div>
           </div>
           <ul class="update-list">
@@ -1070,9 +1077,6 @@
             <div class="update-progress-meta">
               <span id="update-progress-label">Downloading update</span>
               <strong id="update-progress-value">0%</strong>
-            </div>
-            <div class="update-progress-track" id="update-progress-track" role="progressbar" aria-label="Update download progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-              <span id="update-progress-fill"></span>
             </div>
           </div>
           <p class="update-fingerprint" id="update-fingerprint" hidden><span>Package SHA-256</span><code id="update-fingerprint-value"></code></p>

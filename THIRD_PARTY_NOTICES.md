@@ -27,24 +27,28 @@ Copyright (c) 2026 David Haz. Source: https://github.com/DavidHDev/react-bits
 
 Pinned revision: `9d9c687dc4f55b23539aa5417b703078047efa74`.
 
-The screenshot-frame pointer presence and inner download-button spring in
-`site/app.js` and `site/styles.css` adapt these exact source files:
+The screenshot-frame pointer presence, inner download-button spring and hero
+silk field in `site/app.js` and `site/styles.css` adapt these exact source
+files:
 
 - [`src/content/Components/SpotlightCard/SpotlightCard.jsx`](https://github.com/DavidHDev/react-bits/blob/9d9c687dc4f55b23539aa5417b703078047efa74/src/content/Components/SpotlightCard/SpotlightCard.jsx)
 - [`src/content/Components/SpotlightCard/SpotlightCard.css`](https://github.com/DavidHDev/react-bits/blob/9d9c687dc4f55b23539aa5417b703078047efa74/src/content/Components/SpotlightCard/SpotlightCard.css)
 - [`src/content/Animations/Magnet/Magnet.jsx`](https://github.com/DavidHDev/react-bits/blob/9d9c687dc4f55b23539aa5417b703078047efa74/src/content/Animations/Magnet/Magnet.jsx)
+- [`src/content/Backgrounds/Silk/Silk.jsx`](https://github.com/DavidHDev/react-bits/blob/9d9c687dc4f55b23539aa5417b703078047efa74/src/content/Backgrounds/Silk/Silk.jsx)
+- [`src/content/Backgrounds/Silk/Silk.css`](https://github.com/DavidHDev/react-bits/blob/9d9c687dc4f55b23539aa5417b703078047efa74/src/content/Backgrounds/Silk/Silk.css)
 
 These are minimal vanilla-JavaScript adaptations incorporated into the Arus
-website, not a standalone component distribution. React, GSAP, ambient effects,
-noise, proximity fields and continuous gradient loops are not included. The
-parallel-download explanation is original site code.
+website, not a standalone component distribution. React, GSAP and ambient
+effects are not included. The Silk port keeps the fold, pointer bend, light
+steering and click ripple in a single WebGL2 pass and drops the bloom pass.
+The parallel-download explanation is original site code.
 
-The hero filament field, pointer depth tilt with moving glare, click spark
-burst on download buttons, scroll-velocity ticker and closing glow in
-`site/app.js` and `site/styles.css` are original implementations written for
-this site. Their direction was informed by the public React Bits gallery
-(Threads, Tilted Card, Click Spark, Scroll Velocity); no React Bits Pro or
-upstream component source was copied.
+The pointer depth tilt with moving glare, click spark burst on download
+buttons, scroll-velocity ticker and closing glow in `site/app.js` and
+`site/styles.css` are original implementations written for this site. Their
+direction was informed by the public React Bits gallery (Tilted Card, Click
+Spark, Scroll Velocity); no React Bits Pro or upstream component source was
+copied for those.
 
 The upstream license is **MIT + Commons Clause License Condition v1.0**, not
 unmodified MIT. It permits incorporation into an application, website or product,

@@ -332,128 +332,397 @@
     }
   }
 
-  /* ------------------------------------------------------ hero filaments */
+  /* ------------------------------------------------------------- hero silk */
 
-  var heroCanvas = $('#hero-threads');
+  // React Bits Silk, adapted to plain JavaScript: satin folds catch the
+  // pointer and ripple on click. Attribution in THIRD_PARTY_NOTICES.md.
+  var heroCanvas = $('#hero-silk');
   var heroSection = $('.hero');
-  if (heroCanvas && heroSection && heroCanvas.getContext) {
-    var heroCtx = heroCanvas.getContext('2d');
-    var heroThreads = [];
-    var heroPackets = [];
-    var heroSize = { w: 0, h: 0, dpr: 1 };
-    var heroClock = 0;
-    var heroMouse = { x: 0, y: 0, active: false };
+  if (heroCanvas && heroSection) {
+    var silkGl = heroCanvas.getContext('webgl2', {
+      alpha: true,
+      premultipliedAlpha: true,
+      antialias: false,
+      depth: false,
+      stencil: false,
+      powerPreference: 'high-performance'
+    });
+    if (silkGl) startHeroSilk(silkGl);
+  }
 
-    function heroThreadY(thread, x, time) {
-      var y = thread.y + Math.sin(x * thread.freq + time * thread.speed + thread.phase) * thread.amp;
-      if (heroMouse.active) {
-        var dx = x - heroMouse.x;
-        var dy = thread.y - heroMouse.y;
-        y -= 18 * Math.exp(-(dx * dx + dy * dy) / 46000);
-      }
-      return y;
+  function startHeroSilk(gl) {
+    var VERTEX = `#version 300 es
+in vec2 aPosition;
+void main() {
+  gl_Position = vec4(aPosition, 0.0, 1.0);
+}`;
+
+    var FRAGMENT = `#version 300 es
+precision highp float;
+
+uniform vec2 uView;
+uniform float uScale;
+uniform float uRotation;
+uniform float uTime;
+uniform float uWave;
+uniform float uRipple;
+uniform float uFold;
+uniform vec2 uShift;
+uniform vec4 uPointer;
+uniform vec2 uDrag;
+uniform vec4 uWaves[4];
+uniform vec3 uColor;
+uniform vec3 uSheenColor;
+uniform float uNoiseIntensity;
+uniform float uDepth;
+uniform float uSheen;
+uniform vec3 uLight;
+uniform vec2 uStep;
+uniform float uPresence;
+
+out vec4 outColor;
+
+const float e = 2.71828182845904523536;
+
+float noise(vec2 texCoord) {
+  float G = e;
+  vec2 r = (G * sin(G * texCoord));
+  return fract(r.x * r.y * (1.0 + texCoord.x));
+}
+
+vec2 rotateUvs(vec2 uv, float angle) {
+  float c = cos(angle);
+  float s = sin(angle);
+  mat2 rot = mat2(c, -s, s, c);
+  return rot * uv;
+}
+
+vec2 bend(vec2 uv) {
+  vec2 aspect = vec2(uView.x / uView.y, 1.0);
+  vec2 offset = (uv - uPointer.xy) * aspect;
+  float touch = uPointer.z * exp(-dot(offset, offset) / (uPointer.w * uPointer.w));
+  uv -= uDrag * touch;
+  for (int i = 0; i < 4; i++) {
+    vec4 wave = uWaves[i];
+    if (wave.w <= 0.0) continue;
+    vec2 q = (uv - wave.xy) * aspect;
+    float dist = length(q);
+    float front = dist - wave.z;
+    float ring = exp(-front * front * 60.0) * wave.w;
+    uv += q / max(dist, 0.0001) / aspect * ring * 0.034 * sin(front * 34.0);
+  }
+  return uv;
+}
+
+float silk(vec2 vUv) {
+  vec2 uv = rotateUvs(vUv * uScale, uRotation);
+  vec2 tex = uv * uScale + uShift;
+  float tOffset = uTime;
+  tex.y += 0.03 * uWave * sin(8.0 * tex.x - tOffset);
+  return 0.6 + 0.4 * uFold * sin(5.0 * (tex.x + tex.y + cos(3.0 * tex.x + 5.0 * tex.y) + 0.02 * tOffset) + uRipple * sin(20.0 * (tex.x + tex.y - 0.1 * tOffset)));
+}
+
+vec3 softClip(vec3 c) {
+  vec3 over = max(c - 0.75, 0.0);
+  return min(c, 0.75) + 0.25 * (1.0 - exp(-over * 4.0));
+}
+
+void main() {
+  vec2 vUv = gl_FragCoord.xy / uView;
+  vec2 coord = bend(vUv);
+  float pattern = silk(coord);
+  float rnd = noise(gl_FragCoord.xy);
+  float n = clamp((pattern - 0.2) / 0.8, 0.0, 1.0);
+
+  float gx = silk(coord + vec2(uStep.x, 0.0)) - pattern;
+  float gy = silk(coord + vec2(0.0, uStep.y)) - pattern;
+  vec3 normal = normalize(vec3(-gx * 26.0, -gy * 26.0, 1.0));
+  vec3 toLight = normalize(vec3(uLight.xy, 0.85));
+  float relief = 1.0 + (dot(normal, toLight) - toLight.z) * 1.8 * uDepth;
+  vec3 halfway = normalize(toLight + vec3(0.0, 0.0, 1.0));
+  float gloss = pow(max(dot(normal, halfway), 0.0), 48.0) * smoothstep(0.25, 0.85, n);
+  float crest = pow(n, 5.0);
+  float shine = (gloss * 0.85 + crest * 0.4) * uSheen * (1.0 + uLight.z * 0.6);
+
+  float grain = rnd / 15.0 * uNoiseIntensity;
+  float floorValue = mix(0.2, 0.03, uDepth);
+  float curve = uDepth > 0.0 ? pow(n, 1.0 + 1.4 * uDepth) : n;
+  float shade = uDepth > 0.0 ? floorValue + (1.0 - floorValue) * curve : pattern;
+  vec3 tone = mix(uColor, pow(uColor, vec3(1.45)), (1.0 - n) * uDepth);
+  vec3 lit = tone * shade * relief - vec3(grain);
+  vec3 tint = mix(uColor, uSheenColor, 0.8);
+  vec3 extra = tint * shine;
+  float blend = clamp(uSheen * 4.0, 0.0, 1.0);
+  vec3 result = mix(clamp(lit, 0.0, 1.0), clamp(softClip(lit + extra), 0.0, 1.0), blend);
+
+  float alpha = uPresence;
+  outColor = vec4(result * alpha, alpha);
+}`;
+
+    var INTRO_SECONDS = 2.2;
+    var INTRO_RUSH = 1.6;
+    var WAVE_LIFE = 1.6;
+    var LIGHT_BASE = [-0.55, 0.7];
+    var LIGHT_TILT = Math.sqrt(LIGHT_BASE[0] * LIGHT_BASE[0] + LIGHT_BASE[1] * LIGHT_BASE[1]);
+
+    var config = {
+      speed: 4.4,
+      scale: 1,
+      rotation: -0.26,
+      color: [0.3, 0.37, 0.46],
+      sheenColor: [0.88, 0.92, 0.97],
+      noise: 1.2,
+      depth: 0.55,
+      gloss: 0.32,
+      ripple: 1,
+      wave: 0.9,
+      strength: 1
+    };
+
+    function compile(type, source) {
+      var shader = gl.createShader(type);
+      gl.shaderSource(shader, source);
+      gl.compileShader(shader);
+      if (gl.getShaderParameter(shader, gl.COMPILE_STATUS)) return shader;
+      gl.deleteShader(shader);
+      return null;
     }
 
-    function sizeHeroCanvas() {
-      var rect = heroCanvas.getBoundingClientRect();
-      var w = Math.max(1, rect.width);
-      var h = Math.max(1, rect.height);
-      var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      if (w === heroSize.w && h === heroSize.h && dpr === heroSize.dpr) return;
-      heroSize = { w: w, h: h, dpr: dpr };
-      heroCanvas.width = Math.round(w * dpr);
-      heroCanvas.height = Math.round(h * dpr);
-      heroCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      var count = Math.max(22, Math.min(64, Math.round(w * h / 24000)));
-      heroThreads = [];
-      heroPackets = [];
-      for (var i = 0; i < count; i++) {
-        heroThreads.push({
-          y: (i + 0.5) / count * (h + 80) - 40 + (Math.random() - 0.5) * 18,
-          amp: 7 + Math.random() * 26,
-          freq: 0.0016 + Math.random() * 0.0026,
-          speed: 0.35 + Math.random() * 0.5,
-          phase: Math.random() * Math.PI * 2,
-          alpha: 0.045 + Math.random() * 0.08,
-          width: 0.6 + Math.random() * 0.9,
-          tone: Math.random() < 0.85 ? 0 : 1
-        });
-      }
-      [0.2, 0.42, 0.63, 0.82].forEach(function (position, index) {
-        heroPackets.push({
-          lane: Math.min(count - 1, Math.floor(position * count)),
-          offset: index * 173,
-          speed: 54 + Math.random() * 46
-        });
+    function link(fragment) {
+      var vertexShader = compile(gl.VERTEX_SHADER, VERTEX);
+      var fragmentShader = compile(gl.FRAGMENT_SHADER, fragment);
+      if (!vertexShader || !fragmentShader) return null;
+      var program = gl.createProgram();
+      gl.attachShader(program, vertexShader);
+      gl.attachShader(program, fragmentShader);
+      gl.bindAttribLocation(program, 0, 'aPosition');
+      gl.linkProgram(program);
+      gl.deleteShader(vertexShader);
+      gl.deleteShader(fragmentShader);
+      if (gl.getProgramParameter(program, gl.LINK_STATUS)) return program;
+      gl.deleteProgram(program);
+      return null;
+    }
+
+    var program = link(FRAGMENT);
+    if (!program) return;
+    var u = {};
+    ['uView', 'uScale', 'uRotation', 'uTime', 'uWave', 'uRipple', 'uFold', 'uShift',
+      'uPointer', 'uDrag', 'uWaves', 'uColor', 'uSheenColor', 'uNoiseIntensity',
+      'uDepth', 'uSheen', 'uLight', 'uStep', 'uPresence'].forEach(function (name) {
+      u[name] = gl.getUniformLocation(program, name);
+    });
+
+    var buffer = gl.createBuffer();
+    var vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+
+    var view = { width: 1, height: 1, ratio: 1 };
+    var pointerState = { x: 0, y: 0, inside: false };
+    var waves = [];
+    var waveData = new Float32Array(16);
+    var flow = 0;
+    var intro = reduced ? 1 : 0;
+    var touch = 0;
+    var px = 0;
+    var py = 0;
+    var dragX = 0;
+    var dragY = 0;
+    var lightX = LIGHT_BASE[0];
+    var lightY = LIGHT_BASE[1];
+    var raf = 0;
+    var last = 0;
+    var heroVisible = true;
+    var heroStarted = false;
+
+    function easeSilk(t) { return t * t * t * (t * (t * 6 - 15) + 10); }
+    function clampSilk(value, min, max) { return Math.min(max, Math.max(min, value)); }
+
+    function renderSilk() {
+      var unfold = easeSilk(intro);
+      var presence = 1 - Math.pow(1 - intro, 3);
+      gl.bindVertexArray(vao);
+      gl.viewport(0, 0, heroCanvas.width, heroCanvas.height);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.useProgram(program);
+
+      waveData.fill(0);
+      waves.slice(-4).forEach(function (item, index) {
+        waveData.set([item.x, item.y, item.age * 0.6, Math.exp(-item.age / (WAVE_LIFE * 0.45))], index * 4);
       });
+
+      gl.uniform2f(u.uView, heroCanvas.width, heroCanvas.height);
+      gl.uniform1f(u.uScale, config.scale);
+      gl.uniform1f(u.uRotation, config.rotation);
+      gl.uniform1f(u.uTime, flow - INTRO_RUSH * (1 - unfold));
+      gl.uniform1f(u.uWave, config.wave);
+      gl.uniform1f(u.uRipple, config.ripple);
+      gl.uniform1f(u.uFold, 0.25 + 0.75 * unfold);
+      gl.uniform2f(u.uShift, 0, 0);
+      gl.uniform4f(u.uPointer, px / view.width, 1 - py / view.height, touch * config.strength, 0.32);
+      gl.uniform2f(u.uDrag, dragX, dragY);
+      gl.uniform4fv(u.uWaves, waveData);
+      gl.uniform3fv(u.uColor, config.color);
+      gl.uniform3fv(u.uSheenColor, config.sheenColor);
+      gl.uniform1f(u.uNoiseIntensity, config.noise);
+      gl.uniform1f(u.uDepth, config.depth);
+      gl.uniform1f(u.uSheen, config.gloss);
+      gl.uniform3f(u.uLight, lightX, lightY, touch * config.strength);
+      gl.uniform2f(u.uStep, 1 / heroCanvas.width, 1 / heroCanvas.height);
+      gl.uniform1f(u.uPresence, presence);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
 
-    function drawHero(time) {
-      var w = heroSize.w, h = heroSize.h;
-      heroCtx.clearRect(0, 0, w, h);
-      for (var i = 0; i < heroThreads.length; i++) {
-        var thread = heroThreads[i];
-        heroCtx.beginPath();
-        for (var x = -48; x <= w + 48; x += 26) {
-          var y = heroThreadY(thread, x, time);
-          if (x === -48) heroCtx.moveTo(x, y);
-          else heroCtx.lineTo(x, y);
+    function frame(now) {
+      raf = 0;
+      if (!heroVisible || document.hidden) { last = 0; return; }
+      var dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
+      last = now;
+      flow += dt * 0.1 * config.speed;
+      if (intro < 1) intro = Math.min(1, intro + dt / INTRO_SECONDS);
+
+      var engaged = pointerState.inside && pointerQuery.matches;
+      if (engaged && touch < 0.01) { px = pointerState.x; py = pointerState.y; }
+      var follow = 1 - Math.exp(-dt * 10);
+      var prevX = px;
+      var prevY = py;
+      px += (pointerState.x - px) * follow;
+      py += (pointerState.y - py) * follow;
+      var velX = (px - prevX) / Math.max(dt, 0.001) / view.height;
+      var velY = (py - prevY) / Math.max(dt, 0.001) / view.height;
+      var dragBlend = 1 - Math.exp(-dt * 4);
+      dragX += (clampSilk(velX * 0.03, -0.06, 0.06) - dragX) * dragBlend;
+      dragY += (clampSilk(-velY * 0.03, -0.06, 0.06) - dragY) * dragBlend;
+      touch += ((engaged ? 1 : 0) - touch) * (1 - Math.exp(-dt * (engaged ? 3.5 : 1.4)));
+
+      var lightGoalX = LIGHT_BASE[0];
+      var lightGoalY = LIGHT_BASE[1];
+      if (engaged) {
+        var aimX = (pointerState.x / view.width - 0.5) * (view.width / view.height);
+        var aimY = 0.5 - pointerState.y / view.height;
+        var reach = Math.sqrt(aimX * aimX + aimY * aimY);
+        if (reach > 0.04) {
+          lightGoalX = (aimX / reach) * LIGHT_TILT;
+          lightGoalY = (aimY / reach) * LIGHT_TILT;
+        } else {
+          lightGoalX = lightX;
+          lightGoalY = lightY;
         }
-        heroCtx.strokeStyle = thread.tone === 1
-          ? 'rgba(232, 193, 138, ' + thread.alpha.toFixed(3) + ')'
-          : 'rgba(178, 210, 246, ' + thread.alpha.toFixed(3) + ')';
-        heroCtx.lineWidth = thread.width;
-        heroCtx.stroke();
       }
-      for (var p = 0; p < heroPackets.length; p++) {
-        var packet = heroPackets[p];
-        var lane = heroThreads[packet.lane];
-        if (!lane) continue;
-        var px = -60 + ((packet.offset + time * packet.speed) % (w + 140));
-        var py = heroThreadY(lane, px, time);
-        heroCtx.beginPath();
-        heroCtx.arc(px, py, 8, 0, Math.PI * 2);
-        heroCtx.fillStyle = 'rgba(99, 182, 255, 0.12)';
-        heroCtx.fill();
-        heroCtx.beginPath();
-        heroCtx.arc(px, py, 1.8, 0, Math.PI * 2);
-        heroCtx.fillStyle = 'rgba(198, 229, 255, 0.9)';
-        heroCtx.fill();
+      var lightFollow = 1 - Math.exp(-dt * 3);
+      lightX += (lightGoalX - lightX) * lightFollow;
+      lightY += (lightGoalY - lightY) * lightFollow;
+
+      for (var i = waves.length - 1; i >= 0; i--) {
+        waves[i].age += dt;
+        if (waves[i].age > WAVE_LIFE * 2.5) waves.splice(i, 1);
+      }
+
+      renderSilk();
+      raf = requestAnimationFrame(frame);
+    }
+
+    function wakeSilk() {
+      if (!raf && !reduced && heroVisible && !document.hidden) raf = requestAnimationFrame(frame);
+    }
+
+    function sizeHeroSilk() {
+      var rect = heroCanvas.getBoundingClientRect();
+      var width = Math.max(1, Math.round(rect.width));
+      var height = Math.max(1, Math.round(rect.height));
+      var ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+      view.width = width;
+      view.height = height;
+      view.ratio = ratio;
+      var pixelWidth = Math.max(1, Math.round(width * ratio));
+      var pixelHeight = Math.max(1, Math.round(height * ratio));
+      if (heroCanvas.width !== pixelWidth || heroCanvas.height !== pixelHeight) {
+        heroCanvas.width = pixelWidth;
+        heroCanvas.height = pixelHeight;
+      }
+      if (!heroStarted) {
+        heroStarted = true;
+        px = pointerState.x = width / 2;
+        py = pointerState.y = height * 0.42;
+      }
+      if (reduced) {
+        intro = 1;
+        flow = 4;
+        touch = 0;
+        dragX = dragY = 0;
+        renderSilk();
+      } else {
+        wakeSilk();
       }
     }
 
-    function calmHero() {
-      sizeHeroCanvas();
-      drawHero(12.5);
+    function locateSilk(event) {
+      var rect = heroCanvas.getBoundingClientRect();
+      var x = event.clientX - rect.left;
+      var y = event.clientY - rect.top;
+      return { x: x, y: y, inside: x >= 0 && y >= 0 && x <= rect.width && y <= rect.height };
     }
 
-    var heroMotion = motionFor(heroCanvas, function (dt) {
-      heroClock += dt;
-      drawHero(heroClock);
-      return true;
-    }, calmHero);
+    function resetSilkPointer() {
+      pointerState.inside = false;
+      touch = 0;
+      dragX = dragY = 0;
+      wakeSilk();
+    }
+    pointerResets.push(resetSilkPointer);
 
     heroSection.addEventListener('pointermove', function (event) {
       if (reduced || event.pointerType === 'touch') return;
-      var rect = heroCanvas.getBoundingClientRect();
-      heroMouse.x = event.clientX - rect.left;
-      heroMouse.y = event.clientY - rect.top;
-      heroMouse.active = true;
+      var point = locateSilk(event);
+      pointerState.x = point.x;
+      pointerState.y = point.y;
+      pointerState.inside = point.inside;
+      wakeSilk();
     }, { passive: true });
-    heroSection.addEventListener('pointerleave', function () { heroMouse.active = false; });
-    pointerResets.push(function () { heroMouse.active = false; });
-
-    var heroResize = 0;
-    window.addEventListener('resize', function () {
-      window.clearTimeout(heroResize);
-      heroResize = window.setTimeout(function () {
-        sizeHeroCanvas();
-        if (reduced) drawHero(12.5);
-      }, 160);
+    heroSection.addEventListener('pointerleave', function () {
+      pointerState.inside = false;
+      wakeSilk();
+    });
+    heroSection.addEventListener('pointerdown', function (event) {
+      if (reduced || event.pointerType === 'touch') return;
+      if (event.target.closest('a, button, input, select, textarea, summary, label')) return;
+      var point = locateSilk(event);
+      if (!point.inside) return;
+      waves.push({ x: point.x / view.width, y: 1 - point.y / view.height, age: 0 });
+      if (waves.length > 4) waves.shift();
+      wakeSilk();
+    }, { passive: true });
+    document.addEventListener('visibilitychange', function () {
+      last = 0;
+      wakeSilk();
+    });
+    motionQuery.addEventListener('change', function () {
+      last = 0;
+      if (reduced) {
+        if (raf) { cancelAnimationFrame(raf); raf = 0; }
+        intro = 1;
+        flow = 4;
+        touch = 0;
+        dragX = dragY = 0;
+        renderSilk();
+      } else {
+        wakeSilk();
+      }
     });
 
-    sizeHeroCanvas();
-    heroMotion.sync();
+    if (window.ResizeObserver) new ResizeObserver(sizeHeroSilk).observe(heroCanvas);
+    if (window.IntersectionObserver) {
+      new IntersectionObserver(function (entries) {
+        heroVisible = entries.some(function (entry) { return entry.isIntersecting; });
+        if (heroVisible) { last = 0; wakeSilk(); }
+      }).observe(heroCanvas);
+    }
+    sizeHeroSilk();
   }
 
   /* ------------------------------------------------------ parallel download */

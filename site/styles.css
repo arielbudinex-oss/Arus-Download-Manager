@@ -1979,17 +1979,6 @@ thead th.col-arus { color: var(--brand); }
 @keyframes aura-drift {
   to { transform: translate3d(70px, 46px, 0) scale(1.08); }
 }
-.hero-grid-lines {
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(rgba(160, 190, 220, 0.055) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(160, 190, 220, 0.055) 1px, transparent 1px);
-  background-size: 76px 76px;
-  -webkit-mask-image: radial-gradient(ellipse 82% 72% at 50% 0%, #000 12%, transparent 74%);
-  mask-image: radial-gradient(ellipse 82% 72% at 50% 0%, #000 12%, transparent 74%);
-}
-
 .hero-title {
   font-size: clamp(48px, 6.6vw, 94px);
   font-weight: 610;
@@ -2712,22 +2701,24 @@ thead th.col-arus { color: var(--brand); }
 }
 
 /* ============================================================= motion lab
-   Original vanilla takes on the React Bits catalogue. The hero grows a
-   filament field, the screenshot tilts with a moving glare, the download
-   button throws sparks, and the marquee answers scroll velocity. No
-   upstream component code is copied; attribution for earlier adaptations
-   stays in THIRD_PARTY_NOTICES.md. */
+   Original vanilla takes on the React Bits catalogue. The hero flows as
+   satin silk that follows the pointer, the screenshot tilts with a moving
+   glare, the download button throws sparks, and the marquee answers scroll
+   velocity. Attribution stays in THIRD_PARTY_NOTICES.md. */
 
-.hero-threads {
+.hero-silk {
   position: absolute;
   inset: 0;
   display: block;
   width: 100%;
   height: 100%;
   pointer-events: none;
-  opacity: 0.9;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 14%, #000 72%, transparent 98%);
-  mask-image: linear-gradient(180deg, transparent 0, #000 14%, #000 72%, transparent 98%);
+  opacity: 0.78;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 9%, #000 68%, transparent 99%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 9%, #000 68%, transparent 99%);
+}
+@media (max-width: 900px) {
+  .hero-silk { opacity: 0.68; }
 }
 
 @media (prefers-reduced-motion: no-preference) {

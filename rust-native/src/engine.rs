@@ -1230,6 +1230,10 @@ impl AppState {
                     settings.glass_tint = tint.to_string();
                 }
             }
+            if let Some(value) = patch.get("glassStrength") {
+                let number = value.as_f64().unwrap_or(62.0);
+                settings.glass_strength = number.clamp(0.0, 100.0) as u32;
+            }
             if next_dir != previous_dir {
                 for dl in core.downloads.iter_mut() {
                     if matches!(dl.status.as_str(), "queued" | "downloading" | "paused")

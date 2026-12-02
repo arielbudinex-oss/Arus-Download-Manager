@@ -216,17 +216,29 @@ fn sync_settings(
             .get("glassTint")
             .and_then(|value| value.as_str())
             != Some("clear");
-        apply_window_effects(&window, transparency, tinted);
+        let strength = settings
+            .get("glassStrength")
+            .and_then(|value| value.as_u64())
+            .unwrap_or(62) as u32;
+        apply_window_effects(&window, transparency, tinted, strength);
     }
 }
 
-fn apply_window_effects(window: &tauri::WebviewWindow, transparency: bool, tinted: bool) {
+fn apply_window_effects(
+    window: &tauri::WebviewWindow,
+    transparency: bool,
+    tinted: bool,
+    strength: u32,
+) {
     if std::env::var("ARUS_OPAQUE_WINDOW").as_deref() == Ok("1") {
         return;
     }
     if transparency {
         let color = if tinted {
-            Some(tauri::window::Color(20, 22, 24, 170))
+            let alpha = (strength.min(100) as f32 * 2.74)
+                .round()
+                .clamp(40.0, 235.0) as u8;
+            Some(tauri::window::Color(20, 22, 24, alpha))
         } else {
             None
         };
@@ -393,11 +405,12 @@ fn open_main(app: &tauri::AppHandle) {
         return;
     };
     let studio_opaque = std::env::var("ARUS_OPAQUE_WINDOW").as_deref() == Ok("1");
-    let (transparency, tinted) = {
+    let (transparency, tinted, strength) = {
         let core = backend.state.core.lock();
         (
             core.settings.transparency,
             core.settings.glass_tint != "clear",
+            core.settings.glass_strength,
         )
     };
     let builder = WebviewWindowBuilder::new(app, "main", WebviewUrl::External(parsed))
@@ -412,7 +425,7 @@ fn open_main(app: &tauri::AppHandle) {
     match built {
         Ok(window) => {
             if !studio_opaque {
-                apply_window_effects(&window, transparency, tinted);
+                apply_window_effects(&window, transparency, tinted, strength);
             }
             #[cfg(windows)]
             set_backdrop_dark(&window, true);
