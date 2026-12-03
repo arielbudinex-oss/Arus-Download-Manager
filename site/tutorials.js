@@ -328,6 +328,13 @@
     });
     buildIndex();
     if (updatedEl) updatedEl.textContent = updatedText(current);
+    var heroPoster = document.getElementById('tut-hero-poster');
+    if (heroPoster && chapters.length) {
+      var heroSource = resolve(chapters[0], current);
+      if (heroSource && heroPoster.getAttribute('src') !== heroSource.data.poster) {
+        heroPoster.src = heroSource.data.poster;
+      }
+    }
     if (!views.length) {
       grid.textContent = '';
       var empty = document.createElement('p');

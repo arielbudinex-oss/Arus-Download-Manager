@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tutorial Arus · 8 bab video</title>
 <meta name="description" content="Delapan tutorial video Arus dengan rekaman aplikasi asli: unduhan pertama, kecepatan, jadwal, impor massal, verifikasi file, ekstensi browser, berbagi ke ponsel, dan pembaruan. Tersedia dalam bahasa Indonesia dan Inggris.">
-<meta name="theme-color" content="#090e16">
+<meta name="theme-color" content="#04070c">
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://arus.xinet.id/tutorials">
 <link rel="icon" href="assets/favicon.ico?v=3" sizes="any">
@@ -22,6 +22,9 @@
 <meta name="twitter:description" content="Delapan video tutorial dari rekaman aplikasi Arus asli, dengan langkah singkat dan transkrip.">
 <meta name="twitter:image" content="https://arus.xinet.id/assets/tutorials/id/poster-01.jpg">
 <script>document.documentElement.classList.add('js');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&display=swap">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="tutorials.css">
 <noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
@@ -119,7 +122,7 @@
 }
 </script>
 </head>
-<body id="top">
+<body id="top" class="page-tutorials">
 <a class="skip" href="#main">Langsung ke konten</a>
 
 <header class="nav">
@@ -127,69 +130,91 @@
     <a class="brand" href="index.html" aria-label="Arus">
       <img src="assets/icon.png?v=3" width="26" height="26" alt="">
       <span>Arus</span>
+      <span class="brand-tag">Download manager</span>
     </a>
-    <nav class="nav-links" aria-label="Navigasi utama">
-      <a href="index.html#fitur">Fitur</a>
-      <a href="tutorials.html" aria-current="page">Tutorial</a>
-      <a href="index.html#panduan">Panduan</a>
-      <a href="index.html#ringan">Ringan</a>
-      <a href="index.html#komunitas">Komunitas</a>
-      <a href="index.html#dukungan">Dukungan</a>
-      <a href="index.html#faq">FAQ</a>
-    </nav>
     <div class="nav-actions">
       <div class="lang-switch" role="group" aria-label="Bahasa / Language" data-no-i18n>
         <button type="button" data-lang-value="id" class="is-active" aria-pressed="true">ID</button>
         <button type="button" data-lang-value="en" aria-pressed="false">EN</button>
       </div>
-      <a class="btn btn-sm" href="https://github.com/arielbudinex-oss/Arus-Download-Manager/releases/latest/download/Arus_1.1.7_x64-setup.exe" data-download>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10.5M7.8 10.3 12 14.5l4.2-4.2M5 19h14"/></svg>
-        Unduh
+      <a class="nav-download" href="https://github.com/arielbudinex-oss/Arus-Download-Manager/releases/latest/download/Arus_1.1.7_x64-setup.exe" data-download>
+        Unduh Arus
       </a>
       <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Buka menu">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16M4 15h16"/></svg>
       </button>
     </div>
   </div>
-  <nav class="mobile-menu" id="mobile-menu" hidden aria-label="Navigasi seluler">
+  <nav class="mobile-menu" id="mobile-menu" hidden aria-label="Menu">
     <a href="index.html#fitur">Fitur</a>
-    <a href="tutorials.html" aria-current="page">Tutorial</a>
-    <a href="index.html#panduan">Panduan</a>
-    <a href="index.html#ringan">Kenapa ringan</a>
-    <a href="index.html#komunitas">Komunitas</a>
-    <a href="index.html#dukungan">Dukungan</a>
+    <a href="index.html#cara-kerja">Cara kerja</a>
+    <a href="index.html#ekstensi">Ekstensi</a>
+    <a href="index.html#harga">Harga</a>
     <a href="index.html#faq">FAQ</a>
+    <a href="tutorials.html" aria-current="page">Tutorial</a>
+    <div class="menu-lang" role="group" aria-label="Bahasa / Language" data-no-i18n>
+      <button type="button" data-lang-value="id" class="is-active" aria-pressed="true">Indonesia</button>
+      <button type="button" data-lang-value="en" aria-pressed="false">English</button>
+    </div>
+    <a class="menu-download" href="https://github.com/arielbudinex-oss/Arus-Download-Manager/releases/latest/download/Arus_1.1.7_x64-setup.exe" data-download>Unduh Arus 1.1.7</a>
   </nav>
 </header>
 
 <main id="main" class="tut-main">
-  <section class="tut-hero">
-    <div class="wrap">
-      <div class="tut-hero-grid">
-        <div class="tut-hero-copy">
-          <p class="hero-kicker"><span>Tutorial</span><span class="hero-kicker-sep" aria-hidden="true">/</span><span>8 bab · 16 video</span></p>
-          <h1 class="tut-title">
-            <span class="tut-title-accent">Dari unduhan pertama,</span>
-            <span>sampai berbagi ke ponsel.</span>
-          </h1>
-          <p class="lede">Delapan bab, direkam langsung dari jendela Arus. Tiap video dilengkapi langkah singkat, subtitle, dan transkrip yang bisa diklik.</p>
-        </div>
-        <aside class="tut-how" aria-labelledby="tut-how-label">
+  <section class="tut-hero" aria-labelledby="tut-title">
+    <div class="tut-atmos" aria-hidden="true">
+      <div class="tut-aurora"></div>
+      <span class="tut-grain"></span>
+    </div>
+    <div class="wrap tut-hero-inner">
+      <p class="hero-kicker"><span>Tutorial</span><span class="hero-kicker-sep" aria-hidden="true">/</span><span>8 bab · 16 video</span></p>
+      <h1 class="tut-title" id="tut-title">
+        <span class="tut-title-accent">Dari unduhan pertama,</span>
+        <span>sampai berbagi ke ponsel.</span>
+      </h1>
+      <p class="lede">Delapan bab, direkam langsung dari jendela Arus. Tiap video dilengkapi langkah singkat, subtitle, dan transkrip yang bisa diklik.</p>
+      <div class="tut-hero-actions">
+        <a class="pill pill--white pill--lg" href="#bab-01">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7.5v9l7.5-4.5L9 7.5Z"/></svg>
+          Mulai dari bab 01
+        </a>
+        <a class="pill pill--glass" href="https://github.com/arielbudinex-oss/Arus-Download-Manager/releases/latest/download/Arus_1.1.7_x64-setup.exe" data-download>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10.5M7.8 10.3 12 14.5l4.2-4.2M5 19h14"/></svg>
+          Unduh Arus 1.1.7
+        </a>
+      </div>
+
+      <div class="tut-stage">
+        <span class="tut-word" aria-hidden="true" data-no-i18n>Tutorial</span>
+        <a class="tut-preview" href="#bab-01" aria-label="Putar bab 01: Unduhan pertama">
+          <img id="tut-hero-poster" src="assets/tutorials/id/poster-01.jpg" width="1920" height="1080" alt="" fetchpriority="high">
+          <span class="tut-preview-scrim" aria-hidden="true"></span>
+          <span class="tut-preview-play" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M9 7.5v9l7.5-4.5L9 7.5Z"/></svg>
+          </span>
+          <span class="tut-preview-cap">
+            <span class="n" aria-hidden="true">01</span>
+            <span class="t">Bab 01 · Unduhan pertama</span>
+          </span>
+        </a>
+      </div>
+
+      <div class="tut-brief">
+        <dl class="tut-facts">
+          <div class="tut-fact"><dt>Bab</dt><dd>8</dd></div>
+          <div class="tut-fact"><dt>Video</dt><dd>16</dd></div>
+          <div class="tut-fact"><dt>Bahasa</dt><dd>ID + EN</dd></div>
+          <div class="tut-fact"><dt>Format</dt><dd>16:9 · 1080p</dd></div>
+        </dl>
+        <div class="tut-how" aria-labelledby="tut-how-label">
           <p class="tut-how-label" id="tut-how-label">Cara pakai</p>
           <ol class="tut-how-list">
             <li><span class="n">01</span><span>Pilih bab dari daftar.</span></li>
             <li><span class="n">02</span><span>Putar video. Subtitle aktif otomatis.</span></li>
             <li><span class="n">03</span><span>Buka transkrip untuk melompat ke bagian tertentu.</span></li>
           </ol>
-        </aside>
+        </div>
       </div>
-
-      <dl class="tut-facts">
-        <div class="tut-fact"><dt>Bab</dt><dd>8</dd></div>
-        <div class="tut-fact"><dt>Video</dt><dd>16</dd></div>
-        <div class="tut-fact"><dt>Bahasa</dt><dd>ID + EN</dd></div>
-        <div class="tut-fact"><dt>Format</dt><dd>16:9 · 1080p</dd></div>
-      </dl>
       <p class="tut-note">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.4 2.9 8 7 10 4.1-2 7-5.6 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg>
         <span>Video mengikuti bahasa situs: Indonesia atau Inggris. Rekaman aplikasi asli, dengan detail sensitif seperti tautan berbagi dan alamat jaringan disamarkan.</span>
@@ -215,26 +240,32 @@
     </div>
   </section>
 
-  <section class="wrap tut-cta" aria-labelledby="tut-cta-title">
-    <div>
+  <section class="tut-cta" aria-labelledby="tut-cta-title">
+    <div class="tut-cta-bg" aria-hidden="true">
+      <div class="tut-cta-aurora"></div>
+      <span class="tut-cta-word" data-no-i18n>Arus</span>
+      <span class="tut-cta-grain"></span>
+    </div>
+    <div class="wrap tut-cta-inner">
       <p class="eyebrow">Panduan</p>
       <h2 id="tut-cta-title">Dari installer sampai unduhan pertama.</h2>
       <p>Installer 5,2 MB untuk Windows 10/11 64-bit. Tidak perlu akun.</p>
-    </div>
-    <div class="tut-cta-actions">
-      <a class="btn btn-primary btn-lg" href="https://github.com/arielbudinex-oss/Arus-Download-Manager/releases/latest/download/Arus_1.1.7_x64-setup.exe" data-download>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10.5M7.8 10.3 12 14.5l4.2-4.2M5 19h14"/></svg>
-        Unduh Arus 1.1.7
-      </a>
-      <a class="btn btn-ghost" href="index.html#panduan">Buka panduan lengkap</a>
+      <div class="tut-cta-actions">
+        <a class="pill pill--white pill--lg" href="https://github.com/arielbudinex-oss/Arus-Download-Manager/releases/latest/download/Arus_1.1.7_x64-setup.exe" data-download>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10.5M7.8 10.3 12 14.5l4.2-4.2M5 19h14"/></svg>
+          Unduh Arus 1.1.7
+        </a>
+        <a class="pill pill--glass" href="index.html#cara-kerja">Buka panduan lengkap</a>
+      </div>
     </div>
   </section>
 </main>
 
 <footer class="footer">
-  <div class="wrap footer-grid">
+  <span class="footer-mark" aria-hidden="true">Arus</span>
+  <div class="shell footer-grid">
     <div class="footer-brand">
-      <a class="brand" href="index.html" aria-label="Arus">
+      <a class="brand brand--footer" href="index.html" aria-label="Arus">
         <img src="assets/icon.png?v=3" width="24" height="24" alt="">
         <span>Arus</span>
       </a>
@@ -245,28 +276,39 @@
     </div>
     <div class="footer-col">
       <h3>Produk</h3>
-      <a href="tutorials.html">Tutorial video</a>
       <a href="index.html#fitur">Fitur</a>
-      <a href="index.html#panduan">Panduan</a>
-      <a href="index.html#ringan">Kenapa ringan</a>
-      <a href="index.html#batas">Batasan</a>
+      <a href="index.html#cara-kerja">Cara kerja</a>
+      <a href="index.html#ekstensi">Ekstensi</a>
+      <a href="index.html#harga">Harga</a>
       <a href="index.html#faq">FAQ</a>
       <a href="https://github.com/arielbudinex-oss/Arus-Download-Manager/releases" target="_blank" rel="noopener">Semua rilis</a>
     </div>
     <div class="footer-col">
-      <h3>Komunitas</h3>
+      <h3>Proyek</h3>
       <a href="https://github.com/arielbudinex-oss/Arus-Download-Manager" target="_blank" rel="noopener">GitHub</a>
       <a href="https://discord.gg/K84ebNFJV" target="_blank" rel="noopener">Discord</a>
       <a href="https://github.com/arielbudinex-oss/Arus-Download-Manager/issues" target="_blank" rel="noopener">Laporkan bug</a>
+      <a href="https://github.com/arielbudinex-oss/Arus-Download-Manager/releases/tag/v1.1.7" target="_blank" rel="noopener">Catatan rilis</a>
+    </div>
+    <div class="footer-col">
+      <h3>Sumber daya</h3>
+      <a href="tutorials.html" aria-current="page">Tutorial video</a>
+      <a href="index.html#ekstensi">Panduan ekstensi</a>
+      <a href="https://github.com/arielbudinex-oss/Arus-Download-Manager/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener">Lisensi pihak ketiga</a>
+      <a href="index.html#privasi">Privasi</a>
     </div>
     <div class="footer-col">
       <h3>Legal</h3>
       <a href="https://github.com/arielbudinex-oss/Arus-Download-Manager/blob/main/LICENSE" target="_blank" rel="noopener">Lisensi MIT</a>
-      <a href="https://github.com/arielbudinex-oss/Arus-Download-Manager/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener">Lisensi pihak ketiga</a>
-      <a href="index.html#dukungan">Dukungan QRIS</a>
+      <a href="index.html#harga">Dukungan QRIS</a>
+      <a href="https://github.com/arielbudinex-oss/Arus-Download-Manager" target="_blank" rel="noopener">Kode sumber</a>
     </div>
   </div>
-  <div class="wrap footer-bottom">
+  <div class="shell footer-bottom">
+    <div class="footer-social">
+      <a href="https://github.com/arielbudinex-oss/Arus-Download-Manager" target="_blank" rel="noopener" aria-label="GitHub Arus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.52c.48.09.65-.21.65-.46v-1.8c-2.64.57-3.2-1.13-3.2-1.13-.43-1.1-1.05-1.39-1.05-1.39-.86-.59.06-.58.06-.58.95.07 1.45.97 1.45.97.85 1.45 2.22 1.03 2.76.79.09-.61.33-1.03.6-1.27-2.11-.24-4.33-1.05-4.33-4.69 0-1.04.37-1.89.97-2.55-.1-.24-.42-1.21.09-2.51 0 0 .8-.26 2.61.97a9.1 9.1 0 0 1 4.76 0c1.81-1.23 2.61-.97 2.61-.97.51 1.3.19 2.27.09 2.51.6.66.97 1.51.97 2.55 0 3.65-2.23 4.45-4.34 4.68.34.29.64.87.64 1.75v2.6c0 .25.17.56.66.46A9.5 9.5 0 0 0 12 2.5Z"/></svg></a>
+      <a href="https://discord.gg/K84ebNFJV" target="_blank" rel="noopener" aria-label="Discord Arus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 6.5A12 12 0 0 1 12 6a12 12 0 0 1 4.5.5c2.2 2.9 3.3 6 3.5 9.5-1.6 1.4-3.3 2.3-5 2.8l-.7-1.3c.9-.3 1.7-.7 2.4-1.2-3.2 1.5-6.2 1.5-9.4 0 .7.5 1.5.9 2.4 1.2l-.7 1.3c-1.7-.5-3.4-1.4-5-2.8.2-3.5 1.3-6.6 3.5-9.5Z"/><circle cx="9.3" cy="12.4" r="1.2"/><circle cx="14.7" cy="12.4" r="1.2"/></svg></a>
+    </div>
     <span>© 2026 Arus. Sumber terbuka di bawah lisensi MIT.</span>
     <span>Gunakan untuk konten yang kamu berhak unduh.</span>
   </div>

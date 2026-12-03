@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Arus · Download manager Rust untuk Windows</title>
-<meta name="description" content="Download manager open source untuk Windows yang tidak membawa browser sendiri. Installer 5,2 MB, unduhan multi-koneksi, dan folder pilihan bisa dibuka dari HP lewat Wi-Fi.">
-<meta name="theme-color" content="#090e16">
+<title>Arus · Download manager Windows yang ringan</title>
+<meta name="description" content="Download manager open source untuk Windows. File dipecah jadi beberapa bagian, unduhan yang terputus dilanjutkan, dan semuanya dirapikan dalam satu antrean. Installer 5,2 MB, tanpa akun.">
+<meta name="theme-color" content="#04070c">
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://arus.xinet.id/">
 <link rel="icon" href="assets/favicon.ico?v=3" sizes="any">
@@ -13,17 +13,21 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" sizes="180x180">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Arus">
-<meta property="og:title" content="Arus · Download manager ringan untuk Windows">
-<meta property="og:description" content="Download manager open source untuk Windows. Installer 5,2 MB, RAM idle sekitar 19 MB, dan folder pilihan bisa dibuka dari HP lewat Wi-Fi yang sama.">
+<meta property="og:title" content="Arus · Download manager Windows yang ringan">
+<meta property="og:description" content="Satu antrean untuk unduhan besar. Sampai 32 koneksi, resume setelah putus, dan installer 5,2 MB tanpa akun.">
 <meta property="og:url" content="https://arus.xinet.id/">
 <meta property="og:image" content="https://arus.xinet.id/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Arus · Download manager ringan untuk Windows">
-<meta name="twitter:description" content="Download manager open source untuk Windows. Installer 5,2 MB, RAM idle sekitar 19 MB, tanpa akun dan tanpa telemetri.">
+<meta name="twitter:title" content="Arus · Download manager Windows yang ringan">
+<meta name="twitter:description" content="Satu antrean untuk unduhan besar. Sampai 32 koneksi, resume setelah putus, dan installer 5,2 MB tanpa akun.">
 <meta name="twitter:image" content="https://arus.xinet.id/assets/og.png">
 <script>document.documentElement.classList.add('js');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&display=swap">
 <link rel="stylesheet" href="styles.css">
-<noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<noscript><style>.reveal{opacity:1!important;transform:none!important}.stage,.story,.layers{height:auto!important}.final{height:auto!important}.final-pin{position:static!important;height:auto!important}.final-copy{position:static!important;opacity:1!important;transform:none!important;pointer-events:auto!important;padding:64px 24px 0!important}.final-laptop{position:relative!important;left:auto!important;bottom:auto!important;translate:none!important;margin:48px auto 0!important;width:min(560px,84vw)!important}.final .laptop-lid{transform:rotateX(-94deg)!important}.stage-pin,.story-pin,.layers-pin{position:static!important;min-height:0!important}.stage-copy{position:relative!important;inset:auto!important;opacity:1!important;transform:none!important;pointer-events:auto!important}.stage-cue,.stage-end,.streak{display:none!important}.laptop-stage{position:relative!important;left:auto!important;bottom:auto!important;transform:none!important;margin:48px auto 0!important;width:min(680px,88vw)!important}.laptop-lid{transform:rotateX(-6deg)!important}.laptop-deck{transform:none!important}.mock-deck{display:flex!important;flex-direction:column!important;gap:16px!important;height:auto!important;min-height:0!important}.mock{position:static!important;opacity:1!important;transform:none!important}.stage-word{opacity:.22!important;translate:-50% -50%!important}.plates{--split:.55!important}</style></noscript>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -46,764 +50,549 @@
     <a class="brand" href="#top" aria-label="Arus, kembali ke atas">
       <img src="assets/icon.png?v=3" width="26" height="26" alt="">
       <span>Arus</span>
+      <span class="brand-tag">Download manager</span>
     </a>
-    <nav class="nav-links" aria-label="Navigasi utama">
-      <a href="#fitur">Fitur</a>
-      <a href="tutorials.html">Tutorial</a>
-      <a href="#panduan">Panduan</a>
-      <a href="#ringan">Ringan</a>
-      <a href="#komunitas">Komunitas</a>
-      <a href="#dukungan">Dukungan</a>
-      <a href="#faq">FAQ</a>
-    </nav>
     <div class="nav-actions">
       <div class="lang-switch" role="group" aria-label="Bahasa / Language" data-no-i18n>
         <button type="button" data-lang-value="id" class="is-active" aria-pressed="true">ID</button>
         <button type="button" data-lang-value="en" aria-pressed="false">EN</button>
       </div>
-      <a class="btn btn-sm" href="https://github.com/arielbudinex-oss/Arus-Download-Manager/releases/latest/download/Arus_1.1.7_x64-setup.exe" data-download>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10.5M7.8 10.3 12 14.5l4.2-4.2M5 19h14"/></svg>
-        Unduh
+      <a class="nav-download" href="https://github.com/arielbudinex-oss/Arus-Download-Manager/releases/latest/download/Arus_1.1.7_x64-setup.exe" data-download>
+        Unduh Arus
       </a>
       <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Buka menu">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16M4 15h16"/></svg>
       </button>
     </div>
   </div>
-  <nav class="mobile-menu" id="mobile-menu" hidden aria-label="Navigasi seluler">
+  <nav class="mobile-menu" id="mobile-menu" hidden aria-label="Menu">
     <a href="#fitur">Fitur</a>
-    <a href="tutorials.html">Tutorial</a>
-    <a href="#panduan">Panduan</a>
-    <a href="#ringan">Kenapa ringan</a>
-    <a href="#komunitas">Komunitas</a>
-    <a href="#dukungan">Dukungan</a>
+    <a href="#cara-kerja">Cara kerja</a>
+    <a href="#ekstensi">Ekstensi</a>
+    <a href="#harga">Harga</a>
     <a href="#faq">FAQ</a>
+    <a href="tutorials.html">Tutorial</a>
+    <div class="menu-lang" role="group" aria-label="Bahasa / Language" data-no-i18n>
+      <button type="button" data-lang-value="id" class="is-active" aria-pressed="true">Indonesia</button>
+      <button type="button" data-lang-value="en" aria-pressed="false">English</button>
+    </div>
+    <a class="menu-download" href="https://github.com/arielbudinex-oss/Arus-Download-Manager/releases/latest/download/Arus_1.1.7_x64-setup.exe" data-download>Unduh Arus 1.1.7</a>
   </nav>
 </header>
 
 <main id="main">
-  <section class="hero">
-    <div class="hero-aura" aria-hidden="true">
-      <canvas class="hero-silk" id="hero-silk" aria-hidden="true"></canvas>
-      <span class="aura aura--blue"></span>
-      <span class="aura aura--amber"></span>
-    </div>
-    <div class="wrap hero-top">
-      <h1 class="hero-title">
-        <span class="line"><span class="line-inner hero-mark">File besar,</span></span>
-        <span class="line line--dim"><span class="line-inner hero-shine">tanpa bikin PC berat.</span></span>
-      </h1>
+  <section class="stage" id="hero" data-stage>
+    <div class="stage-copy">
+      <h1>Mau unduh apa kalau file 4 GB selesai sebelum kopi dingin?</h1>
+      <p class="hero-sub">Arus memecah unduhan jadi beberapa bagian, melanjutkan yang terputus, dan merapikan semuanya dalam satu antrean. Tanpa akun, tanpa iklan.</p>
+      <div class="hero-actions">
+        <a class="pill pill--white pill--lg" href="https://github.com/arielbudinex-oss/Arus-Download-Manager/releases/latest/download/Arus_1.1.7_x64-setup.exe" data-download>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10.5M7.8 10.3 12 14.5l4.2-4.2M5 19h14"/></svg>
+          Unduh Arus gratis
+        </a>
+        <p class="hero-meta">Windows 10/11 · 5,2 MB · Versi 1.1.7</p>
+      </div>
+      <p class="stage-cue" aria-hidden="true"><span>Gulir</span><i>↓</i><span>untuk membuka</span></p>
     </div>
 
-    <div class="wrap hero-grid">
-      <div class="hero-copy">
-        <p class="lede reveal" style="--d:.34s">Arus membagi satu file jadi beberapa bagian, mengunduhnya bersamaan, dan menulis tiap bagian langsung ke disk. Installer 5,2 MB karena antarmukanya memakai WebView2 yang sudah terpasang di Windows, bukan browser bawaan sendiri.</p>
-        <div class="hero-actions reveal" style="--d:.4s">
-          <a class="btn btn-primary btn-lg magnetic beam" href="https://github.com/arielbudinex-oss/Arus-Download-Manager/releases/latest/download/Arus_1.1.7_x64-setup.exe" data-download>
-            <span class="magnetic-inner">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10.5M7.8 10.3 12 14.5l4.2-4.2M5 19h14"/></svg>
-              <span class="btn-label">Unduh untuk Windows</span>
-              <span class="btn-sub">Windows 10/11 · 64-bit · 5,2 MB</span>
-            </span>
-          </a>
-          <a class="btn btn-ghost btn-lg" href="https://github.com/arielbudinex-oss/Arus-Download-Manager" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.52c.48.09.65-.21.65-.46v-1.8c-2.64.57-3.2-1.13-3.2-1.13-.43-1.1-1.05-1.39-1.05-1.39-.86-.59.06-.58.06-.58.95.07 1.45.97 1.45.97.85 1.45 2.22 1.03 2.76.79.09-.61.33-1.03.6-1.27-2.11-.24-4.33-1.05-4.33-4.69 0-1.04.37-1.89.97-2.55-.1-.24-.42-1.21.09-2.51 0 0 .8-.26 2.61.97a9.1 9.1 0 0 1 4.76 0c1.81-1.23 2.61-.97 2.61-.97.51 1.3.19 2.27.09 2.51.6.66.97 1.51.97 2.55 0 3.65-2.23 4.45-4.34 4.68.34.29.64.87.64 1.75v2.6c0 .25.17.56.66.46A9.5 9.5 0 0 0 12 2.5Z"/></svg>
-            Kode sumber
-          </a>
-        </div>
-        <p class="hero-meta reveal" style="--d:.46s">
-          <span>Versi 1.1.7</span>
-          <span class="meta-sep" aria-hidden="true"></span>
-          <span>Lisensi MIT</span>
-          <span class="meta-sep" aria-hidden="true"></span>
-          <span>Tanpa akun</span>
-        </p>
+    <div class="stage-pin">
+      <div class="stage-bg" aria-hidden="true">
+        <div class="stage-aurora"></div>
+        <span class="stage-word">Arus</span>
+        <span class="stage-grain"></span>
       </div>
 
-      <div class="hero-visual reveal" style="--d:.18s">
-        <figure class="shot spotlight" tabindex="0" aria-label="Tangkapan layar antarmuka Arus" aria-describedby="shot-note">
-          <span class="spotlight-edge" aria-hidden="true"></span>
-          <figcaption class="shot-bar">
-            <span>Antrean unduhan</span>
-            <span>Arus 1.1.7</span>
-          </figcaption>
-          <div class="shot-media">
-            <img src="assets/app-main.png" width="1440" height="900" alt="Tampilan Arus: antrean unduhan dengan satu transfer aktif, kartu throughput, dan riwayat unduhan selesai." fetchpriority="high">
+      <canvas class="laptop-canvas" data-laptop-canvas="hero" aria-hidden="true"></canvas>
+      <div class="stage-fade" aria-hidden="true"></div>
+
+      <div class="laptop-stage">
+        <div class="laptop">
+          <div class="laptop-lid">
+            <div class="laptop-frame">
+              <span class="laptop-cam" aria-hidden="true"></span>
+              <div class="laptop-screen">
+                <span class="screen-scene" aria-hidden="true">
+                  <span class="scene-mist"></span>
+                  <span class="scene-hill scene-hill--back"></span>
+                  <span class="scene-hill scene-hill--front"></span>
+                </span>
+                <div class="screen-window">
+                  <img src="assets/app-main.png" width="1440" height="900" alt="Tampilan Arus: antrean unduhan dengan satu transfer aktif, empat kartu ringkasan, dan riwayat unduhan selesai." fetchpriority="high">
+                </div>
+                <span class="laptop-glare" aria-hidden="true"></span>
+              </div>
+            </div>
           </div>
-          <span class="shot-glare" aria-hidden="true"></span>
-        </figure>
-        <p class="shot-note" id="shot-note">Tangkapan layar asli. Data di dalamnya hanya contoh.</p>
+          <div class="laptop-deck" aria-hidden="true">
+            <div class="laptop-keys" data-laptop-keys></div>
+            <span class="laptop-pad"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-end">
+        <a class="pill pill--glass" href="tutorials.html">
+          <svg class="pill-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.2v11.6L19 12z" fill="currentColor" stroke="none"/></svg>
+          Lihat cara pakainya
+        </a>
       </div>
     </div>
+  </section>
 
-    <div class="wrap">
-      <dl class="specsheet reveal">
-        <div class="spec">
-          <dt>Unduhan installer</dt>
-          <dd><span data-download-total>—</span></dd>
+  <section class="logos-band" aria-labelledby="logos-title">
+    <p class="logos-title" id="logos-title">Nyambung dengan yang sudah kamu pakai</p>
+    <ul class="logos-row">
+      <li class="logo-item">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><circle cx="12" cy="12" r="3.4"/><path d="M12 3.6v4.8M5.4 8.2l4.2 2.4M18.6 8.2l-4.2 2.4"/></svg>
+        <span>Chrome</span>
+      </li>
+      <li class="logo-item">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 9.8c1.6-3.4 4.5-5 8-4.4 2.6.4 4.4 1.9 5.4 4.3-2.4-.6-4.5.1-6 1.9-1.9 2.3-1.5 5.2.6 6.9-3.3.6-6.2-.8-7.7-3.7-.8-1.6-1-3.2-.3-5Z"/><path d="M11 21c4.6 0 8-2.8 8.6-7.1-1.6 1.4-3.5 2-5.6 1.7"/></svg>
+        <span>Edge</span>
+      </li>
+      <li class="logo-item">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 19 6v5.5c0 4-2.8 7.3-7 9-4.2-1.7-7-5-7-9V6l7-2.5Z"/><path d="m9.3 12.2 2 2 3.6-4"/></svg>
+        <span>Brave</span>
+      </li>
+      <li class="logo-item">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.6"/><path d="M12 3.5v4M12 16.5v4M3.5 12h4M16.5 12h4"/></svg>
+        <span>Chromium</span>
+      </li>
+      <li class="logo-item">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7v6H4V5Zm9 0h7v6h-7V5ZM4 13h7v6H4v-6Zm9 0h7v6h-7v-6Z"/></svg>
+        <span>Windows</span>
+      </li>
+      <li class="logo-item">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8.5 5 5 7-5 7M4 12h9.2"/><path d="M14.5 9h5v6h-5z"/></svg>
+        <span>ffmpeg</span>
+      </li>
+      <li class="logo-item">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.52c.48.09.65-.21.65-.46v-1.8c-2.64.57-3.2-1.13-3.2-1.13-.43-1.1-1.05-1.39-1.05-1.39-.86-.59.06-.58.06-.58.95.07 1.45.97 1.45.97.85 1.45 2.22 1.03 2.76.79.09-.61.33-1.03.6-1.27-2.11-.24-4.33-1.05-4.33-4.69 0-1.04.37-1.89.97-2.55-.1-.24-.42-1.21.09-2.51 0 0 .8-.26 2.61.97a9.1 9.1 0 0 1 4.76 0c1.81-1.23 2.61-.97 2.61-.97.51 1.3.19 2.27.09 2.51.6.66.97 1.51.97 2.55 0 3.65-2.23 4.45-4.34 4.68.34.29.64.87.64 1.75v2.6c0 .25.17.56.66.46A9.5 9.5 0 0 0 12 2.5Z"/></svg>
+        <span>GitHub</span>
+      </li>
+    </ul>
+  </section>
+
+  <section class="story" id="fitur" data-story>
+    <div class="story-pin">
+      <div class="shell story-grid">
+        <div class="story-left">
+          <h2 class="display">Satu antrean untuk unduhan yang biasanya bikin repot.</h2>
+          <ol class="story-steps">
+            <li class="story-step is-active" data-step="0">
+              <span class="step-n">1</span>
+              <div class="step-copy">
+                <h3>Tempel tautan, Arus yang lanjut</h3>
+                <p>Satu baris URL cukup. Arus membaca nama file, ukurannya, dan apakah server mendukung resume sebelum unduhan dimulai.</p>
+              </div>
+            </li>
+            <li class="story-step" data-step="1">
+              <span class="step-n">2</span>
+              <div class="step-copy">
+                <h3>Satu file, banyak koneksi</h3>
+                <p>Sampai 32 koneksi mengambil bagian berbeda dari file yang sama. Satu jalur yang lambat tidak menahan bagian lain.</p>
+              </div>
+            </li>
+            <li class="story-step" data-step="2">
+              <span class="step-n">3</span>
+              <div class="step-copy">
+                <h3>Putus di tengah, lanjut lagi</h3>
+                <p>Progres tiap bagian disimpan. Selama server mendukung range request, Arus melanjutkan dari byte terakhir, bukan dari nol.</p>
+              </div>
+            </li>
+            <li class="story-step" data-step="3">
+              <span class="step-n">4</span>
+              <div class="step-copy">
+                <h3>Rapi tanpa mikir</h3>
+                <p>Kategori, prioritas, jadwal, dan batas kecepatan menjaga antrean tetap enak dibaca, bahkan saat isinya puluhan file.</p>
+              </div>
+            </li>
+          </ol>
         </div>
-        <div class="spec">
-          <dt>Installer</dt>
-          <dd>5,2 MB</dd>
+
+        <div class="story-right">
+          <div class="mock-deck" aria-hidden="true">
+            <article class="mock mock--link is-active" data-mock="0">
+              <header class="mock-top"><span class="mock-dots"><i></i><i></i><i></i></span><span>Tangkap tautan</span></header>
+              <div class="mock-body">
+                <div class="link-row">
+                  <span class="link-url">releases.ubuntu.com/24.04/ubuntu-24.04-desktop-amd64.iso</span>
+                  <span class="link-go"><svg viewBox="0 0 24 24"><path d="M12 19V6M6.5 11.5 12 6l5.5 5.5"/></svg></span>
+                </div>
+                <div class="link-result">
+                  <span class="file-badge"><svg viewBox="0 0 24 24"><path d="M6 3.5h8l4 4V20.5H6V3.5Z"/><path d="M14 3.5V8h4"/></svg></span>
+                  <div class="link-result-copy">
+                    <strong>ubuntu-24.04-desktop-amd64.iso</strong>
+                    <span>5,7 GB · resume didukung</span>
+                  </div>
+                  <span class="mini-pill">Siap</span>
+                </div>
+                <div class="link-sources">
+                  <span>Dari clipboard</span>
+                  <span>Dari Chrome</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="mock mock--transfer" data-mock="1">
+              <header class="mock-top"><span class="mock-dots"><i></i><i></i><i></i></span><span>Unduhan</span></header>
+              <div class="mock-body">
+                <div class="transfer-row">
+                  <div class="transfer-name"><strong>aurora-timelapse-4k.mp4</strong><span>13,5 MB/s · sisa 2 menit</span></div>
+                  <span class="mini-pill mini-pill--blue">62%</span>
+                </div>
+                <div class="segments">
+                  <span class="is-done"></span><span class="is-done"></span><span class="is-done"></span><span class="is-done"></span><span class="is-done"></span><span class="is-done"></span><span class="is-done"></span><span class="is-done"></span><span class="is-done"></span><span class="is-done"></span><span class="is-live"></span><span class="is-live"></span><span class="is-live"></span><span></span><span></span><span></span>
+                </div>
+                <div class="transfer-meta">
+                  <span><b>12</b> dari 32 koneksi</span>
+                  <span>Ditulis langsung ke disk</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="mock mock--resume" data-mock="2">
+              <header class="mock-top"><span class="mock-dots"><i></i><i></i><i></i></span><span>Terputus</span></header>
+              <div class="mock-body">
+                <div class="resume-head">
+                  <strong>dataset-2026.tar.zst</strong>
+                  <span>Bagian 3 dari 4 tersimpan</span>
+                </div>
+                <div class="resume-bar"><i style="--w:67%"></i><b>67%</b></div>
+                <div class="resume-foot">
+                  <span>Koneksi hilang 21.14</span>
+                  <span class="mini-pill mini-pill--blue">Lanjutkan</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="mock mock--schedule" data-mock="3">
+              <header class="mock-top"><span class="mock-dots"><i></i><i></i><i></i></span><span>Jadwal</span></header>
+              <div class="mock-body">
+                <div class="toggle-row">
+                  <span class="toggle-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/></svg></span>
+                  <div><strong>Mulai otomatis</strong><span>Setiap hari, 01.00</span></div>
+                  <span class="toggle is-on"><i></i></span>
+                </div>
+                <div class="toggle-row">
+                  <span class="toggle-icon"><svg viewBox="0 0 24 24"><path d="M4 14a8 8 0 0 1 16 0M12 14l3.5-3.5"/></svg></span>
+                  <div><strong>Batas kecepatan</strong><span>8 MB/s saat malam</span></div>
+                  <span class="toggle is-on"><i></i></span>
+                </div>
+                <div class="toggle-row">
+                  <span class="toggle-icon"><svg viewBox="0 0 24 24"><path d="M3.5 6.5h17v11h-17zM8 6.5v11"/></svg></span>
+                  <div><strong>Video ke folder Video</strong><span>Kategori otomatis</span></div>
+                  <span class="toggle is-on"><i></i></span>
+                </div>
+              </div>
+            </article>
+          </div>
         </div>
-        <div class="spec">
-          <dt>RAM idle</dt>
-          <dd>±19 MB</dd>
+      </div>
+    </div>
+  </section>
+
+  <section class="layers" id="cara-kerja" data-layers>
+    <div class="layers-pin shell layers-grid">
+      <div class="plates" aria-hidden="true">
+        <div class="plate plate--file">
+          <span class="plate-label">File jadi</span>
+          <div class="plate-lines">
+            <span></span><span></span><span></span>
+          </div>
+          <span class="plate-progress"><i></i></span>
         </div>
-        <div class="spec">
-          <dt>Koneksi paralel</dt>
-          <dd>1–32</dd>
+        <div class="plate plate--engine">
+          <span class="plate-label">Mesin Rust</span>
+          <div class="plate-matrix">
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          </div>
+          <div class="plate-segments"><span></span><span></span><span></span><span></span></div>
         </div>
-        <div class="spec">
-          <dt>Telemetri</dt>
-          <dd>Tidak ada</dd>
+        <div class="plate plate--source">
+          <span class="plate-label">Tautan</span>
+          <div class="plate-links">
+            <span><i></i>https://contoh.id/arsip.zip</span>
+            <span><i></i>https://contoh.id/video.mp4</span>
+            <span><i></i>https://contoh.id/dataset.tar.zst</span>
+          </div>
         </div>
-        <div class="spec">
-          <dt>Lisensi</dt>
-          <dd>MIT</dd>
+        <span class="plates-glow"></span>
+      </div>
+
+      <div class="layers-copy">
+        <h2 class="display">Tiga lapis antara tautan dan file jadi.</h2>
+        <ol class="layers-list">
+          <li class="is-active" data-layer="0">
+            <span class="step-n">1</span>
+            <div class="step-copy">
+              <h3>Tautan masuk</h3>
+              <p>Dari toolbar browser, clipboard, atau Ctrl N. Selama URL bisa diunduh, Arus menerimanya.</p>
+            </div>
+          </li>
+          <li data-layer="1">
+            <span class="step-n">2</span>
+            <div class="step-copy">
+              <h3>Mesin Rust memecah</h3>
+              <p>Segmen dijadwalkan, koneksi dibuka, dan tiap byte ditulis langsung ke posisi akhirnya di disk.</p>
+            </div>
+          </li>
+          <li data-layer="2">
+            <span class="step-n">3</span>
+            <div class="step-copy">
+              <h3>File siap dipakai</h3>
+              <p>Saat selesai, SHA-256 dihitung supaya kamu bisa memastikan isinya tidak berubah.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="section integrations" id="ekstensi">
+    <div class="shell">
+      <div class="split-head">
+        <h2 class="display">Ekstensi yang ikut ke mana pun kamu browsing.</h2>
+        <p>Tangkap tautan dari halaman yang kamu buka tanpa pindah aplikasi. Satu ekstensi untuk Chrome, Edge, Brave, dan Chromium; clipboard menangkap sisanya.</p>
+      </div>
+
+      <div class="orbit-wrap">
+        <div class="orbit" aria-hidden="true">
+          <span class="orbit-ring"></span>
+          <span class="orbit-ring orbit-ring--inner"></span>
+          <span class="orbit-core"><img src="assets/icon.png?v=3" width="34" height="34" alt=""><b>Arus</b></span>
+          <span class="orbit-node" style="--x:50%;--y:2%"><i class="node-mark"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><circle cx="12" cy="12" r="3.4"/><path d="M12 3.6v4.8M5.4 8.2l4.2 2.4M18.6 8.2l-4.2 2.4"/></svg></i>Chrome</span>
+          <span class="orbit-node" style="--x:88%;--y:26%"><i class="node-mark"><svg viewBox="0 0 24 24"><path d="M4.6 9.8c1.6-3.4 4.5-5 8-4.4 2.6.4 4.4 1.9 5.4 4.3-2.4-.6-4.5.1-6 1.9-1.9 2.3-1.5 5.2.6 6.9-3.3.6-6.2-.8-7.7-3.7-.8-1.6-1-3.2-.3-5Z"/><path d="M11 21c4.6 0 8-2.8 8.6-7.1-1.6 1.4-3.5 2-5.6 1.7"/></svg></i>Edge</span>
+          <span class="orbit-node" style="--x:82%;--y:76%"><i class="node-mark"><svg viewBox="0 0 24 24"><path d="M12 3.5 19 6v5.5c0 4-2.8 7.3-7 9-4.2-1.7-7-5-7-9V6l7-2.5Z"/><path d="m9.3 12.2 2 2 3.6-4"/></svg></i>Brave</span>
+          <span class="orbit-node" style="--x:50%;--y:98%"><i class="node-mark"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.6"/><path d="M12 3.5v4M12 16.5v4M3.5 12h4M16.5 12h4"/></svg></i>Chromium</span>
+          <span class="orbit-node" style="--x:18%;--y:76%"><i class="node-mark"><svg viewBox="0 0 24 24"><path d="M9 4h6v7h5l-8 9-8-9h5V4Z"/></svg></i>Clipboard</span>
+          <span class="orbit-node" style="--x:12%;--y:26%"><i class="node-mark"><svg viewBox="0 0 24 24"><path d="m8.5 5 5 7-5 7M4 12h9.2"/><path d="M14.5 9h5v6h-5z"/></svg></i>ffmpeg</span>
+        </div>
+      </div>
+
+      <div class="center-cta">
+        <a class="pill pill--white" href="tutorials.html">
+          Panduan pasang ekstensi
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+        </a>
+        <p>Sekali pasang per browser, sekitar dua menit.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section privacy" id="privasi">
+    <div class="shell">
+      <div class="split-head">
+        <h2 class="display">Filamu tetap milikmu.</h2>
+        <p>Arus tidak mengunggah file ke server sendiri, tidak butuh akun, dan tidak mengirim laporan pemakaian diam-diam. Yang terjadi di PC-mu, tetap di PC-mu.</p>
+      </div>
+      <div class="privacy-grid">
+        <article class="privacy-card">
+          <span class="privacy-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v13H4V7Z"/><path d="M12 3.5V14M8.2 10.4 12 14.2l3.8-3.8"/></svg></span>
+          <h3>Unduhan langsung ke disk</h3>
+          <p>Data ditulis sambil diunduh, bukan ditampung di RAM. File 5 GB tidak membuat pemakaian memori ikut naik.</p>
+        </article>
+        <article class="privacy-card">
+          <span class="privacy-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.5-5.4 7-5.4s6.2 1.8 7 5.4"/><path d="m17.5 3.5 3 3M20.5 3.5l-3 3"/></svg></span>
+          <h3>Tanpa akun</h3>
+          <p>Tidak ada daftar, profil, atau sinkronisasi cloud. Pasang, pakai, selesai.</p>
+        </article>
+        <article class="privacy-card">
+          <span class="privacy-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.6"/><path d="m4 20 16-16"/></svg></span>
+          <h3>Tanpa telemetri</h3>
+          <p>Tidak ada laporan pemakaian otomatis. Arus terhubung keluar hanya untuk mengunduh, mengecek rilis, atau saat kamu melapor sendiri.</p>
+        </article>
+        <article class="privacy-card">
+          <span class="privacy-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 7-5 5 5 5M15 7l5 5-5 5"/></svg></span>
+          <h3>Sumber terbuka</h3>
+          <p>Lisensi MIT. Kamu bisa membaca kodenya, mem-build sendiri, atau memeriksa apa saja yang dikirim keluar.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section trust" id="bukti">
+    <div class="shell">
+      <div class="split-head">
+        <h2 class="display">Dibangun untuk unduhan yang tidak boleh gagal.</h2>
+        <p>ISO, arsip dataset, installer game. File besar yang kalau putus di menit terakhir bikin kerja ulang dari awal.</p>
+      </div>
+
+      <div class="trust-grid">
+        <blockquote class="trust-quote">
+          <p>“Satu koneksi yang lambat tidak seharusnya menahan seluruh file.”</p>
+          <cite>Prinsip Arus sejak versi pertama</cite>
+        </blockquote>
+        <ul class="principles">
+          <li>
+            <span class="principle-mark">01</span>
+            <div><strong>Range request</strong><span>Hanya dipecah kalau server mendukungnya.</span></div>
+          </li>
+          <li>
+            <span class="principle-mark">02</span>
+            <div><strong>Resume</strong><span>Lanjut dari byte terakhir, bukan dari nol.</span></div>
+          </li>
+          <li>
+            <span class="principle-mark">03</span>
+            <div><strong>SHA-256</strong><span>Cek keutuhan file setelah selesai.</span></div>
+          </li>
+        </ul>
+      </div>
+
+      <dl class="stats">
+        <div class="stat">
+          <dt><span class="stat-prefix">1–</span><span data-count="32">0</span></dt>
+          <dd>koneksi paralel per file</dd>
+        </div>
+        <div class="stat">
+          <dt><span class="stat-prefix">±</span><span data-count="19">0</span><span class="stat-unit"> MB</span></dt>
+          <dd>RAM saat idle</dd>
+        </div>
+        <div class="stat">
+          <dt><span data-count="5.2" data-decimals="1">0</span><span class="stat-unit"> MB</span></dt>
+          <dd>ukuran installer</dd>
+        </div>
+        <div class="stat">
+          <dt><span data-count="0">0</span></dt>
+          <dd>akun, iklan, telemetri</dd>
         </div>
       </dl>
     </div>
   </section>
 
-  <div class="ticker">
-    <div class="ticker-track" aria-hidden="true">
-      <div class="ticker-group">
-        <span>Rust engine</span><i class="ticker-dot"></i>
-        <span>1–32 connections</span><i class="ticker-dot"></i>
-        <span>HLS · DASH</span><i class="ticker-dot"></i>
-        <span>SHA-256</span><i class="ticker-dot"></i>
-        <span>LAN share</span><i class="ticker-dot"></i>
-        <span>Tray mode</span><i class="ticker-dot"></i>
-        <span>WebView2</span><i class="ticker-dot"></i>
-        <span>MIT license</span><i class="ticker-dot"></i>
-      </div>
-      <div class="ticker-group">
-        <span>Rust engine</span><i class="ticker-dot"></i>
-        <span>1–32 connections</span><i class="ticker-dot"></i>
-        <span>HLS · DASH</span><i class="ticker-dot"></i>
-        <span>SHA-256</span><i class="ticker-dot"></i>
-        <span>LAN share</span><i class="ticker-dot"></i>
-        <span>Tray mode</span><i class="ticker-dot"></i>
-        <span>WebView2</span><i class="ticker-dot"></i>
-        <span>MIT license</span><i class="ticker-dot"></i>
-      </div>
-    </div>
-    <button class="ticker-toggle" id="ticker-toggle" type="button" aria-label="Jeda">
-      <span>Jeda</span>
-    </button>
-  </div>
-
-  <section id="baru" class="section wrap news" aria-labelledby="news-title">
-    <header class="section-head split reveal">
-      <div class="section-head-main">
-        <p class="eyebrow">Apa yang baru</p>
-        <h2 id="news-title">Arus 1.1.7: kepekatan kaca kini bisa kamu atur sendiri.</h2>
-      </div>
-      <p class="section-sub">Rilis 3 Desember 2026. Kepekatan kaca mendapat slider, sisa tampilan di tepi jendela pada sebagian PC dihilangkan, dan istilah seperti Liquid glass tidak lagi dipaksa diterjemahkan. Ekstensi 1.4.1 tidak berubah.</p>
-    </header>
-
-    <div class="news-layout">
-      <article class="news-lead reveal">
-        <div class="news-meta">
-          <span class="news-version">1.1.7</span>
-          <span class="news-date">3 Desember 2026</span>
-        </div>
-        <ul class="news-list">
-          <li class="news-item">
-            <h3>Kepekatan kaca diatur sendiri</h3>
-            <p>Di Settings &gt; Appearance ada slider Kepekatan kaca dari 20 sampai 100 persen, dengan 62 sebagai nilai awal. Naikkan saat wallpaper terlalu ramai, turunkan saat ingin desktop lebih terlihat.</p>
-          </li>
-          <li class="news-item">
-            <h3>Tepi jendela bersih</h3>
-            <p>Lapisan latar yang menempel saat halaman digulir dan blur pada permukaan daftar dilepas. Di PC yang sebelumnya menyisakan potongan daftar di sisi jendela, tepinya kini bersih.</p>
-          </li>
-          <li class="news-item">
-            <h3>Istilah yang dibiarkan apa adanya</h3>
-            <p>Liquid glass, Tinted, dan Clear tidak lagi dipaksa jadi bahasa Indonesia. Teks bantuan di Appearance juga ditulis ulang supaya lebih jelas.</p>
-          </li>
-        </ul>
-        <a class="news-link" href="https://github.com/arielbudinex-oss/Arus-Download-Manager/releases/tag/v1.1.7" target="_blank" rel="noopener">
-          Baca catatan rilis
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
-        </a>
-      </article>
-
-      <figure class="news-shot reveal">
-        <div class="news-phone">
-          <img src="assets/update-dialog-1.1.7.png" width="904" height="878" alt="Dialog pembaruan Arus menampilkan versi 1.1.7 siap dipasang dengan tombol Restart and update." loading="lazy">
-        </div>
-        <figcaption>Pembaruan 1.1.7 diterapkan langsung dari dalam Arus. Instalasi 1.1.3 ke atas bisa memperbarui diri tanpa installer.</figcaption>
-      </figure>
-    </div>
-
-    <ol class="update-flow reveal" aria-label="Alur pembaruan Arus">
-      <li>
-        <span class="update-step-no" aria-hidden="true">01</span>
-        <h3>Cek saat dibuka</h3>
-        <p>Arus menanyakan rilis terbaru ke GitHub saat aplikasi dibuka dan tiap 6 jam selama berjalan.</p>
-      </li>
-      <li>
-        <span class="update-step-no" aria-hidden="true">02</span>
-        <h3>Unduh dan verifikasi</h3>
-        <p>Paket ZIP diunduh di latar belakang, dicek tanda tangannya, lalu fingerprint SHA-256 ditampilkan.</p>
-      </li>
-      <li>
-        <span class="update-step-no" aria-hidden="true">03</span>
-        <h3>Restart dan pakai</h3>
-        <p>Arus menutup, menyalin versi baru, lalu membuka lagi dengan data dan antrean yang sama.</p>
-      </li>
-    </ol>
-  </section>
-
-  <section class="transfer wrap" id="cara-kerja" aria-labelledby="transfer-title">
-    <div class="transfer-copy">
-      <p class="eyebrow">Di balik satu unduhan</p>
-      <h2 id="transfer-title"><span class="transfer-line"><span>Satu bagian lambat.</span></span><span class="transfer-line"><span>Yang lain tetap jalan.</span></span></h2>
-      <p>Empat koneksi mengambil bagian berbeda dari file yang sama. Setiap bagian langsung ditulis ke posisinya di disk, tanpa menunggu koneksi lain.</p>
-      <div class="transfer-controls" hidden>
-        <button type="button" class="btn btn-demo" id="transfer-play">Jalankan simulasi</button>
-        <button type="button" class="transfer-toggle" id="transfer-slow" aria-pressed="false">Perlambat koneksi 02</button>
-      </div>
-      <p class="transfer-status" id="transfer-status" role="status" data-no-i18n>Selesai. Semua bagian sudah ditulis ke disk.</p>
-    </div>
-    <figure class="transfer-figure" aria-labelledby="transfer-caption">
-      <figcaption id="transfer-caption">
-        <span>Simulasi · bukan uji kecepatan</span>
-        <span class="transfer-fig-meta">
-          <span data-no-i18n>256 MB</span>
-          <button type="button" class="transfer-sound" id="transfer-sound" aria-pressed="true" aria-label="Efek suara animasi">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.4v5.2h3.2l4.3 3.6V5.8L7.7 9.4H4.5Z"/><path class="sound-wave" d="M15.1 9.3a3.9 3.9 0 0 1 0 5.4M17.8 6.9a7.1 7.1 0 0 1 0 10.2"/><line class="sound-slash" x1="4.8" y1="4.8" x2="19.2" y2="19.2"/></svg>
-            <span>Suara</span>
-          </button>
-        </span>
-      </figcaption>
-      <div class="transfer-lanes" aria-hidden="true" data-no-i18n>
-        <div class="transfer-lane"><span>01</span><span class="lane-track"><i></i></span><span class="lane-amount">64 / 64 MB</span></div>
-        <div class="transfer-lane"><span>02</span><span class="lane-track"><i></i></span><span class="lane-amount">64 / 64 MB</span></div>
-        <div class="transfer-lane"><span>03</span><span class="lane-track"><i></i></span><span class="lane-amount">64 / 64 MB</span></div>
-        <div class="transfer-lane"><span>04</span><span class="lane-track"><i></i></span><span class="lane-amount">64 / 64 MB</span></div>
-      </div>
-      <div class="disk-label"><span>Ditulis ke disk</span><span id="transfer-total" data-no-i18n>256 / 256 MB</span></div>
-      <div class="disk-parts" aria-hidden="true" data-no-i18n><span><i></i><b>01</b></span><span><i></i><b>02</b></span><span><i></i><b>03</b></span><span><i></i><b>04</b></span></div>
-      <p class="transfer-note">Butuh dukungan range request. Kecepatan nyata bergantung pada server dan jaringan, bukan hanya jumlah koneksi.</p>
-    </figure>
-  </section>
-
-  <section id="ringan" class="section wrap">
-    <header class="section-head split reveal">
-      <div class="section-head-main">
-        <p class="eyebrow">Ringan</p>
-        <h2>Kenapa Arus tetap kecil.</h2>
-      </div>
-      <p class="section-sub">Electron dan sejenisnya mengemas Chromium plus Node ke dalam aplikasi; Arus tidak. Antarmukanya memakai WebView2 yang sudah ada di Windows, sementara proses Rust mengurus koneksi dan penulisan file.</p>
-    </header>
-
-    <div class="light-grid">
-      <div class="light-points">
-        <article class="point reveal">
-          <span class="point-num">01</span>
-          <div>
-            <h3>Memakai WebView2 milik Windows</h3>
-            <p>Aplikasi Electron mengemas Chromium dan Node sendiri. Arus menumpang WebView2 Windows, jadi installer dan memori yang dipakai jauh lebih kecil.</p>
-          </div>
-        </article>
-        <article class="point reveal" style="--d:.06s">
-          <span class="point-num">02</span>
-          <div>
-            <h3>Engine terpisah di Rust</h3>
-            <p>Antrean, koneksi paralel, dan penulisan file semuanya dikerjakan proses Rust. UI hanya mengirim perintah lalu menampilkan progres.</p>
-          </div>
-        </article>
-        <article class="point reveal" style="--d:.12s">
-          <span class="point-num">03</span>
-          <div>
-            <h3>Menulis langsung ke disk</h3>
-            <p>Data ditulis sambil diunduh, bukan ditampung di RAM. Mengunduh file ISO 5 GB tidak membuat pemakaian memori ikut naik.</p>
-          </div>
-        </article>
-        <article class="point reveal" style="--d:.18s">
-          <span class="point-num">04</span>
-          <div>
-            <h3>Tenang saat tidak dipakai</h3>
-            <p>Saat tidak ada unduhan, Arus hanya menunggu di tray dengan CPU hampir nol; popup pun hanya muncul untuk unduhan yang sedang berjalan.</p>
-          </div>
-        </article>
+  <section class="section plans" id="harga">
+    <div class="shell">
+      <div class="split-head">
+        <h2 class="display">Mulai gratis, tetap gratis.</h2>
+        <p>Tidak ada uji coba, kartu kredit, atau fitur yang dikunci. Arus bisa dipakai penuh tanpa membayar apa pun.</p>
       </div>
 
-      <div class="arch reveal" style="--d:.1s" aria-label="Arsitektur Arus: UI WebView2, engine Rust, dan penulisan langsung ke disk">
-        <div class="arch-node">
-          <span class="arch-kicker">UI</span>
-          <strong>WebView2 bawaan Windows</strong>
-          <span>Antarmuka web ringan</span>
-        </div>
-        <div class="arch-link" aria-hidden="true"><i></i></div>
-        <div class="arch-node arch-node--engine">
-          <span class="arch-kicker">Engine</span>
-          <strong>Rust + axum</strong>
-          <span>Segmen, antrean, HLS/DASH, hash</span>
-        </div>
-        <div class="arch-link" aria-hidden="true"><i></i></div>
-        <div class="arch-node">
-          <span class="arch-kicker">I/O</span>
-          <strong>Streaming ke disk</strong>
-          <span>Ditulis bertahap, RAM tidak membengkak</span>
-        </div>
-        <div class="arch-badge">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 4.5 7.3v9.4L12 20.5l7.5-3.8V7.3L12 3.5Z"/><path d="m4.8 7.4 7.2 3.7 7.2-3.7M12 11.1v9"/></svg>
-          Tidak membawa bundel Chromium
-        </div>      </div>
-    </div>
-
-    <div class="compare reveal">
-      <div class="compare-head">
-        <h3>Angka pembanding.</h3>
-        <p>Angka Arus diukur di Windows 11 64-bit. Kolom lain adalah kisaran umum aplikasi sejenis, bukan benchmark resmi.</p>
-      </div>
-      <div class="table-scroll">
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Aspek</th>
-              <th scope="col" class="col-arus">Arus</th>
-              <th scope="col">Aplikasi Electron</th>
-              <th scope="col">Browser</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th scope="row">Runtime</th>
-              <td class="col-arus" data-label="Arus">Rust + WebView2</td>
-              <td data-label="Electron">Chromium + Node</td>
-              <td data-label="Browser">Chromium</td>
-            </tr>
-            <tr>
-              <th scope="row">RAM idle</th>
-              <td class="col-arus" data-label="Arus">±19 MB</td>
-              <td data-label="Electron">150–300 MB</td>
-              <td data-label="Browser">300 MB ke atas</td>
-            </tr>
-            <tr>
-              <th scope="row">Telemetri</th>
-              <td class="col-arus" data-label="Arus">Tidak ada</td>
-              <td data-label="Electron">Bervariasi</td>
-              <td data-label="Browser">Umumnya ada</td>
-            </tr>
-            <tr>
-              <th scope="row">Multikoneksi</th>
-              <td class="col-arus" data-label="Arus">Ya, 1–32</td>
-              <td data-label="Electron">Umumnya ya</td>
-              <td data-label="Browser">Tidak</td>
-            </tr>
-            <tr>
-              <th scope="row">Jadwal dan prioritas</th>
-              <td class="col-arus" data-label="Arus">Ya</td>
-              <td data-label="Electron">Sebagian</td>
-              <td data-label="Browser">Tidak</td>
-            </tr>
-            <tr>
-              <th scope="row">Verifikasi SHA-256</th>
-              <td class="col-arus" data-label="Arus">Ya</td>
-              <td data-label="Electron">Jarang</td>
-              <td data-label="Browser">Tidak</td>
-            </tr>
-            <tr>
-              <th scope="row">Open source</th>
-              <td class="col-arus" data-label="Arus">MIT</td>
-              <td data-label="Electron">Bervariasi</td>
-              <td data-label="Browser">Sebagian</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <section id="berguna" class="section wrap">
-    <header class="section-head split reveal">
-      <div class="section-head-main">
-        <p class="eyebrow">Kapan berguna</p>
-        <h2>Tiga alasan orang memasang Arus.</h2>
-      </div>
-      <p class="section-sub">Tiga situasi yang membuat download manager biasa terasa kurang.</p>
-    </header>
-
-    <div class="cases">
-      <article class="case reveal">
-        <span class="case-kicker">File besar</span>
-        <h3>ISO, installer game, arsip dataset.</h3>
-        <p>Unduhan besar yang putus di menit terakhir paling menyebalkan. Arus membagi file, mengunduh bagian-bagiannya bersamaan, lalu melanjutkan dari bagian yang belum selesai selama server mendukung range request.</p>
-      </article>
-      <article class="case reveal">
-        <span class="case-kicker">Jaringan terbatas</span>
-        <h3>Rapat tetap lancar.</h3>
-        <p>Batasi kecepatan untuk semua unduhan atau satu file saja, lalu tentukan berapa yang boleh jalan bersamaan. Antrean panjang tidak lagi menghabiskan bandwidth saat kamu sedang di panggilan.</p>
-      </article>
-      <article class="case reveal">
-        <span class="case-kicker">File yang harus utuh</span>
-        <h3>Tahu persis isinya tidak berubah.</h3>
-        <p>Arus menghitung SHA-256 begitu unduhan selesai. Cocokkan hasilnya dengan nilai dari sumber sebelum file dipasang atau dikirim ke orang lain.</p>
-      </article>
-    </div>
-  </section>
-
-  <section id="fitur" class="section wrap">
-    <header class="section-head split reveal">
-      <div class="section-head-main">
-        <p class="eyebrow">Fitur</p>
-        <h2>Delapan hal yang menentukan apakah unduhan berhasil.</h2>
-      </div>
-      <p class="section-sub">Mulai dari tautan yang ditangkap browser sampai hash yang bisa kamu cocokkan setelah file selesai.</p>
-    </header>
-
-    <ol class="feature-list">
-      <li class="feature reveal">
-        <span class="feature-no" aria-hidden="true">01</span>
-        <div class="feature-copy">
-          <h3>Satu file, banyak koneksi</h3>
-          <p>Selama server mendukung range request, file dipecah dan diunduh bersamaan, sehingga satu koneksi yang lambat tidak menahan bagian lain.</p>
-        </div>
-        <div class="feature-side">
-          <div class="seg-visual" aria-hidden="true">
-            <span class="seg seg--done"></span><span class="seg seg--done"></span><span class="seg seg--done"></span><span class="seg seg--active"></span><span class="seg seg--active"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span>
-          </div>
-          <span class="feature-spec">1–32 koneksi · range request</span>
-        </div>
-      </li>
-
-      <li class="feature reveal">
-        <span class="feature-no" aria-hidden="true">02</span>
-        <div class="feature-copy">
-          <h3>HLS dan DASH</h3>
-          <p>Untuk stream HLS atau DASH, Arus membaca manifest, mengambil segmennya, lalu menyatukannya dengan ffmpeg yang sudah terpasang.</p>
-        </div>
-        <div class="feature-side">
-          <div class="hls-visual" aria-hidden="true">
-            <span>segmen 001</span><span>segmen 002</span><span>segmen 003</span>
-          </div>
-          <span class="feature-spec">Butuh ffmpeg</span>
-        </div>
-      </li>
-
-      <li class="feature reveal">
-        <span class="feature-no" aria-hidden="true">03</span>
-        <div class="feature-copy">
-          <h3>Jadwal dan antrean</h3>
-          <p>Atur jam mulai, berapa unduhan yang boleh jalan bersamaan, dan mana yang didahulukan.</p>
-        </div>
-        <div class="feature-side">
-          <div class="sched-visual" aria-hidden="true">
-            <div><span>23.00</span><i class="on"></i></div>
-            <div><span>04.00</span><i></i></div>
-            <div><span>07.30</span><i></i></div>
-          </div>
-          <span class="feature-spec">Jam mulai · batas antrean</span>
-        </div>
-      </li>
-
-      <li class="feature reveal">
-        <span class="feature-no" aria-hidden="true">04</span>
-        <div class="feature-copy">
-          <h3>Batas kecepatan</h3>
-          <p>Batas bisa dipasang untuk semua unduhan atau satu per satu. Berguna saat rapat atau kalau jaringan dipakai bersama.</p>
-        </div>
-        <div class="feature-side">
-          <div class="speed-visual" aria-hidden="true">
-            <span class="speed-track"><i></i></span>
-            <span class="speed-value">8 MB/s</span>
-          </div>
-          <span class="feature-spec">Global atau per file</span>
-        </div>
-      </li>
-
-      <li class="feature reveal">
-        <span class="feature-no" aria-hidden="true">05</span>
-        <div class="feature-copy">
-          <h3>Verifikasi SHA-256</h3>
-          <p>Begitu file selesai, Arus menghitung SHA-256 supaya bisa kamu cocokkan dengan nilai dari sumbernya.</p>
-        </div>
-        <div class="feature-side">
-          <code class="hash-visual">a3f1…9c2e</code>
-          <span class="feature-spec">Setelah unduhan selesai</span>
-        </div>
-      </li>
-
-      <li class="feature reveal">
-        <span class="feature-no" aria-hidden="true">06</span>
-        <div class="feature-copy">
-          <h3>Ekstensi browser dan clipboard</h3>
-          <p>Ekstensi Chrome dan Edge menangkap tautan unduhan. Panduannya muncul sekali saat Arus pertama dibuka; kalau kamu lewati, menyalin URL tetap membuat Arus menawarkan unduhan.</p>
-        </div>
-        <div class="feature-side">
-          <div class="ext-visual" aria-hidden="true">
-            <span class="ext-url">https://contoh.id/file/arsip.zip</span>
-            <span class="ext-pill">Tambah ke Arus</span>
-          </div>
-          <span class="feature-spec">Chrome · Edge · clipboard</span>
-        </div>
-      </li>
-
-      <li class="feature reveal">
-        <span class="feature-no" aria-hidden="true">07</span>
-        <div class="feature-copy">
-          <h3>Popup progres yang singkat</h3>
-          <p>Popup kecil di pojok muncul saat unduhan berjalan atau selesai, lalu menutup sendiri. Tampilannya bisa diatur di preferensi notifikasi.</p>
-        </div>
-        <div class="feature-side">
-          <div class="popup-visual" aria-hidden="true">
-            <span class="popup-dot"></span>
-            <span class="popup-lines"><i></i><i></i></span>
-            <span class="popup-badge">Selesai</span>
-          </div>
-          <span class="feature-spec">Tutup otomatis</span>
-        </div>
-      </li>
-
-      <li class="feature reveal">
-        <span class="feature-no" aria-hidden="true">08</span>
-        <div class="feature-copy">
-          <h3>Folder pilihan di perangkat lain</h3>
-          <p>Folder pilihan di PC bisa dibuka dari HP atau laptop lewat Wi-Fi yang sama. Tautannya menampilkan subfolder, foto, dan video; file disimpan langsung tanpa diunggah ke internet.</p>
-        </div>
-        <div class="feature-side">
-          <div class="share-visual" aria-hidden="true">
-            <span>PC</span><i></i><span>Wi-Fi</span><i></i><span>HP</span>
-          </div>
-          <span class="feature-spec">Masa akses · kata sandi opsional</span>
-        </div>
-      </li>
-    </ol>
-  </section>
-
-  <section id="panduan" class="section wrap">
-    <header class="section-head split reveal">
-      <div class="section-head-main">
-        <p class="eyebrow">Panduan</p>
-        <h2>Dari installer sampai unduhan pertama.</h2>
-      </div>
-      <p class="section-sub">Tiga tahap, sekitar tiga menit. Ekstensi hanya perlu dipasang sekali per browser; setelah itu Arus menerima tautan dari halaman yang kamu buka.</p>
-    </header>
-
-    <div class="guide">
-      <nav class="guide-nav reveal" aria-label="Isi panduan">
-        <a href="#panduan-pasang"><span>01</span>Pasang aplikasi</a>
-        <a href="#panduan-ekstensi"><span>02</span>Sambungkan browser</a>
-        <a href="#panduan-pakai"><span>03</span>Unduh pertama</a>
-        <p class="guide-note">Yang perlu disiapkan: Windows 10/11 64-bit. Chrome, Edge, Brave, atau Chromium hanya untuk menangkap media. ffmpeg hanya untuk HLS/DASH.</p>
-      </nav>
-
-      <div class="guide-body">
-        <article class="guide-step reveal" id="panduan-pasang">
-          <header class="guide-step-head">
-            <span class="guide-no" aria-hidden="true">01</span>
-            <h3>Pasang aplikasi</h3>
-            <span class="guide-time">±1 menit</span>
+      <div class="plan-grid">
+        <article class="plan">
+          <header class="plan-head">
+            <h3>Gratis</h3>
           </header>
-          <ol class="guide-list">
-            <li>Tekan Unduh untuk Windows di halaman ini. Installer <code>Arus_1.1.7_x64-setup.exe</code> berukuran sekitar 5,2 MB.</li>
-            <li>Jalankan installer. Karena belum ditandatangani, Windows SmartScreen bisa meminta konfirmasi: pilih More info, lalu Run anyway.</li>
-            <li>Ikuti proses pemasangan. Setelah selesai, Arus terbuka dan tetap tersedia di tray meski jendelanya ditutup.</li>
-            <li>Panduan ekstensi muncul sekali setelah setup. Kamu bisa mengikutinya langsung, atau menutupnya dan membuka Pengaturan → Tangkapan browser kapan saja.</li>
-          </ol>
+          <p class="plan-desc">Untuk siapa saja yang butuh unduhan beres.</p>
+          <p class="plan-price"><span class="plan-amount">Rp0</span><span class="plan-per">selamanya, tanpa syarat</span></p>
+          <a class="plan-btn" href="https://github.com/arielbudinex-oss/Arus-Download-Manager/releases/latest/download/Arus_1.1.7_x64-setup.exe" data-download>Unduh gratis <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a>
+          <ul class="plan-list">
+            <li>Semua fitur terbuka</li>
+            <li>1–32 koneksi paralel</li>
+            <li>Pembaruan otomatis</li>
+            <li>Tanpa akun</li>
+          </ul>
         </article>
 
-        <article class="guide-step reveal" id="panduan-ekstensi">
-          <header class="guide-step-head">
-            <span class="guide-no" aria-hidden="true">02</span>
-            <h3>Sambungkan browser</h3>
-            <span class="guide-time">±2 menit</span>
+        <article class="plan plan--featured">
+          <header class="plan-head">
+            <div class="plan-title-row"><h3>Dukungan</h3><span class="plan-badge">Opsional</span></div>
           </header>
-          <ol class="guide-list">
-            <li>Di Arus, buka Pengaturan → Tangkapan browser. Status di sana menunjukkan apakah ekstensi sudah terdeteksi.</li>
-            <li>Klik Buka folder. Folder <code>extension</code> sudah menyertai aplikasi, jadi tidak ada file terpisah yang perlu diunduh.</li>
-            <li>Klik Buka halaman ekstensi. Kalau Chrome atau Edge menampilkan pemilihan profil, pilih profil yang biasa dipakai lalu buka <code>chrome://extensions</code>. Di Edge, alamatnya <code>edge://extensions</code>.</li>
-            <li>Aktifkan Developer mode di pojok kanan atas, pilih Load unpacked, lalu arahkan ke folder <code>extension</code> tadi.</li>
-            <li>Kembali ke Arus. Status berubah menjadi Ekstensi tersambung. Kalau belum, tekan tombol periksa sekali lagi.</li>
-          </ol>
-          <p class="guide-tip">Chrome dan Edge tidak mengizinkan pemasangan senyap, jadi langkah ini memang manual. Cukup sekali per browser. Saat Arus diperbarui, klik Reload di halaman ekstensi.</p>
+          <p class="plan-desc">Kalau Arus berguna, traktir sekali.</p>
+          <p class="plan-price"><span class="plan-amount">Bebas</span><span class="plan-per">mulai Rp 1.000 lewat QRIS</span></p>
+          <button class="plan-btn" type="button" data-open-support>Dukung lewat QRIS <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>
+          <ul class="plan-list">
+            <li>Nominal bebas</li>
+            <li>Sekali atau kapan pun</li>
+            <li>Untuk domain dan rilis</li>
+            <li>Tidak membuka fitur khusus</li>
+          </ul>
         </article>
 
-        <article class="guide-step reveal" id="panduan-pakai">
-          <header class="guide-step-head">
-            <span class="guide-no" aria-hidden="true">03</span>
-            <h3>Unduh pertama</h3>
-            <span class="guide-time">±30 detik</span>
+        <article class="plan">
+          <header class="plan-head">
+            <h3>Sumber</h3>
           </header>
-          <ol class="guide-list">
-            <li><code>Ctrl N</code> membuka unduhan baru. Tempel URL, lalu pilih folder simpan.</li>
-            <li>Atur jumlah koneksi 1–32 dan batas kecepatan bila perlu. Untuk file biasa, pengaturan awal sudah cukup.</li>
-            <li>Untuk video atau audio, klik tombol ekstensi Unduh dengan Arus, atau arahkan kursor ke media dan tekan <code>Alt Shift A</code>.</li>
-            <li>Menyalin URL juga cukup: Arus menawarkan tautan yang ada di clipboard. Ekstensi dan clipboard sama-sama membutuhkan Arus yang sedang berjalan.</li>
-            <li>Pantau antrean. Jeda dan Lanjutkan bekerja selama server mendukung range request, jadi unduhan tidak mengulang dari nol.</li>
-            <li>Setelah selesai, Arus menghitung SHA-256 dan menampilkan popup singkat. Buka folder dari baris unduhan, atau cocokkan hash dengan nilai dari sumber.</li>
-          </ol>
-          <p class="guide-tip">HLS dan DASH memerlukan ffmpeg untuk menggabungkan segmen. Pintasan lain: <code>Ctrl F</code> mencari di antrean, <code>Ctrl ,</code> membuka pengaturan.</p>
+          <p class="plan-desc">Untuk yang mau membaca atau memodifikasi.</p>
+          <p class="plan-price"><span class="plan-amount">MIT</span><span class="plan-per">lisensi terbuka</span></p>
+          <a class="plan-btn" href="https://github.com/arielbudinex-oss/Arus-Download-Manager" target="_blank" rel="noopener">Buka GitHub <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+          <ul class="plan-list">
+            <li>Kode di GitHub</li>
+            <li>Fork dan build sendiri</li>
+            <li>Issue tracker publik</li>
+            <li>Tanpa vendor lock</li>
+          </ul>
         </article>
       </div>
+
+      <p class="plan-note">Harga dalam rupiah. Semua fitur gratis; dukungan tidak membeli akses apa pun.</p>
     </div>
   </section>
 
-  <section id="batas" class="section wrap">
-    <header class="section-head split reveal">
-      <div class="section-head-main">
-        <p class="eyebrow">Batas</p>
-        <h2>Yang tidak Arus lakukan.</h2>
+  <section class="section faq" id="faq">
+    <div class="shell">
+      <div class="split-head">
+        <h2 class="display">Tanya dulu sebelum mengunduh.</h2>
       </div>
-      <p class="section-sub">Batas ini disengaja. Kalau salah satunya justru yang kamu cari, lebih baik tahu sekarang.</p>
-    </header>
-
-    <div class="limits">
-      <article class="limit reveal">
-        <h3>Stream berproteksi</h3>
-        <p>Tidak ada unduhan dari YouTube atau situs yang memproteksi kontennya. Fitur seperti itu melanggar ketentuan platform dan tidak akan ditambahkan.</p>
-      </article>
-      <article class="limit reveal">
-        <h3>Telemetri otomatis</h3>
-        <p>Tidak ada laporan pemakaian yang dikirim diam-diam. Arus hanya terhubung keluar saat mengunduh, mengecek rilis, atau saat kamu mengirim laporan bug sendiri.</p>
-      </article>
-      <article class="limit reveal">
-        <h3>Akun dan iklan</h3>
-        <p>Tidak perlu mendaftar, tidak ada iklan, dan tidak ada fitur yang dikunci di balik pembayaran. Dukungan QRIS sepenuhnya opsional.</p>
-      </article>
-    </div>
-  </section>
-
-  <section id="komunitas" class="section wrap">
-    <header class="section-head split reveal">
-      <div class="section-head-main">
-        <p class="eyebrow">Komunitas</p>
-        <h2>Dikembangkan terbuka.</h2>
-      </div>
-      <p class="section-sub">Riwayat commit dan issue bisa dibaca siapa saja. Bug lebih mudah dilacak lewat GitHub; Discord untuk pertanyaan yang belum perlu jadi issue.</p>
-    </header>
-
-    <div class="community-grid">
-      <a class="community-card reveal" href="https://github.com/arielbudinex-oss/Arus-Download-Manager" target="_blank" rel="noopener">
-        <span class="community-kicker">GitHub · MIT</span>
-        <h3>Kode sumber dan rilis</h3>
-        <p>Kode, riwayat rilis, dan issue tracker, semuanya publik.</p>
-        <span class="community-stats">
-          <span><strong data-stars>…</strong> bintang</span>
-          <span><strong data-forks>…</strong> fork</span>
-          <span class="community-cta">Buka GitHub</span>
-        </span>
-        <span class="community-arrow" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg>
-        </span>
-      </a>
-
-      <a class="community-card reveal" href="https://discord.gg/K84ebNFJV" target="_blank" rel="noopener">
-        <span class="community-kicker">Discord · komunitas</span>
-        <h3>Tanya dan diskusi</h3>
-        <p>Tempat bertanya soal pemakaian, melapor sebelum yakin itu bug, atau ngobrol soal download manager.</p>
-        <span class="community-stats">
-          <span>Terbuka untuk siapa saja</span>
-          <span class="community-cta">Gabung Discord</span>
-        </span>
-        <span class="community-arrow" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg>
-        </span>
-      </a>
-    </div>
-  </section>
-
-  <section id="dukungan" class="section wrap">
-    <div class="support-card reveal">
-      <div class="support-copy">
-        <p class="eyebrow">Dukungan</p>
-        <h2>Arus gratis. Kalau berguna, boleh traktir kopi.</h2>
-        <p>Tidak ada iklan atau fitur yang dikunci di balik langganan. Kalau Arus berguna dan kamu ingin mendukung pengembangan berikutnya, QRIS-nya terbuka dengan nominal bebas.</p>
-        <div class="support-actions">
-          <button class="btn btn-primary" type="button" data-open-support>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v10H8l-4 3V7Z"/><path d="M8 11h8M8 14h5"/></svg>
-            Dukung lewat QRIS
-          </button>
-          <a class="btn btn-ghost" href="https://discord.gg/K84ebNFJV" target="_blank" rel="noopener">Gabung Discord</a>
+      <div class="faq-grid">
+        <div class="faq-pills" role="group" aria-label="Pilih pertanyaan" data-no-i18n>
+          <button class="faq-pill is-active" type="button" data-faq="0" aria-pressed="true">Apakah Arus benar-benar gratis?</button>
+          <button class="faq-pill" type="button" data-faq="1" aria-pressed="false">Apakah ekstensi browser otomatis terpasang?</button>
+          <button class="faq-pill" type="button" data-faq="2" aria-pressed="false">Apakah unduhan bisa dilanjutkan?</button>
+          <button class="faq-pill" type="button" data-faq="3" aria-pressed="false">Kenapa YouTube tidak didukung?</button>
+          <button class="faq-pill" type="button" data-faq="4" aria-pressed="false">Apakah perlu memasang ffmpeg?</button>
+          <button class="faq-pill" type="button" data-faq="5" aria-pressed="false">Data saya dikirim ke mana?</button>
         </div>
-        <p class="support-fine">Pembayaran diproses oleh aplikasi bank atau e-wallet kamu. Arus tidak melihat data pembayaran.</p>
-      </div>
-      <div class="support-qr">
-        <button class="qr-tile" type="button" data-open-support aria-label="Buka dukungan QRIS dengan nominal bebas">
-          <span class="qr-tile-frame" id="support-qr-preview"></span>
-          <span class="qr-tile-caption">Contoh Rp 25.000<br><span>Klik untuk ubah nominal</span></span>
-        </button>
-        <span class="qr-brand">QRIS · XINET</span>
+
+        <div class="chat">
+          <header class="chat-top"><span class="chat-dots"><i></i><i></i><i></i></span><span>Pusat bantuan Arus</span></header>
+          <div class="chat-body" aria-live="polite" data-no-i18n>
+            <p class="chat-q" id="chat-q">Apakah Arus benar-benar gratis?</p>
+            <div class="chat-a">
+              <p id="chat-a">Ya. Lisensinya MIT. Tidak ada iklan, tidak ada fitur berbayar, dan dukungan QRIS sifatnya opsional.</p>
+              <span class="chat-src"><i>1</i> Pusat bantuan</span>
+            </div>
+          </div>
+          <p class="chat-foot">Masih ada yang lain? <a href="https://discord.gg/K84ebNFJV" target="_blank" rel="noopener">Tanya di Discord <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a></p>
+        </div>
       </div>
     </div>
   </section>
 
-  <section id="faq" class="section wrap">
-    <header class="section-head reveal">
-      <p class="eyebrow">FAQ</p>
-      <h2>Pertanyaan yang sering muncul.</h2>
-    </header>
-    <div class="faq-list">
-      <details class="reveal">
-        <summary>Apakah Arus benar-benar gratis?</summary>
-        <p>Ya. Lisensinya MIT, jadi kamu bisa memakai, mengubah, dan membagikannya. Tidak ada iklan atau fitur berbayar. Dukungan QRIS sifatnya opsional.</p>
-      </details>
-      <details class="reveal" style="--d:.04s">
-        <summary>Apakah ekstensi browser otomatis terpasang?</summary>
-        <p>Chrome dan Edge tidak mengizinkan pemasangan senyap. Karena itu Arus menampilkan panduan sekali saat pertama dibuka: buka halaman ekstensi, aktifkan Developer mode, pilih Load unpacked, lalu arahkan ke folder ekstensi. Setelah itu browser mengingatnya. Langkah ini opsional.</p>
-      </details>
-      <details class="reveal" style="--d:.08s">
-        <summary>Apakah popup dukungan muncul terus?</summary>
-        <p>Tidak. Di aplikasi, tawaran dukungan hanya muncul sekali setelah setup selesai. Setelah itu bisa dibuka dari tombol Support Arus. Di website, popup hanya muncul setelah kamu menekan tombol unduh.</p>
-      </details>
-      <details class="reveal" style="--d:.12s">
-        <summary>Apakah Arus mengecek versi terbaru?</summary>
-        <p>Bisa. Arus memeriksa rilis lebih baru saat dibuka, tiap 6 jam selama berjalan, dan saat kamu menekan Check now. Pengecekan otomatis bisa dimatikan di Behaviour. Jika ada versi baru, popup muncul saat aplikasi dibuka dan Arus mengunduh paket yang tanda tangannya valid di latar belakang. Tekan Restart &amp; update untuk menerapkannya langsung tanpa installer; unduhan aktif dan berbagi LAN harus dihentikan lebih dulu. Versi 1.1.7 memakai updater yang sama, jadi instalasi 1.1.3 ke atas bisa langsung memperbarui diri.</p>
-      </details>
-      <details class="reveal" style="--d:.16s">
-        <summary>Bagaimana cara melaporkan bug?</summary>
-        <p>Buka Settings, lalu About, dan pilih Report a bug. Tulis apa yang terjadi dan tekan Send. Arus melampirkan versi aplikasi, versi Windows, ringkasan pengaturan, dan log error terakhir. Link unduhan, path folder, dan token URL dibersihkan dulu. Laporan masuk ke server arus.xinet.id dan hanya bisa dibaca pemilik. Tidak ada laporan yang terkirim otomatis.</p>
-      </details>
-      <details class="reveal" style="--d:.04s">
-        <summary>Kenapa YouTube dan situs berproteksi tidak didukung?</summary>
-        <p>Arus tidak mengambil stream dari situs yang memproteksi kontennya. Fitur seperti itu melanggar ketentuan platform, jadi tidak akan ditambahkan. Gunakan Arus untuk file yang memang boleh kamu unduh.</p>
-      </details>
-      <details class="reveal" style="--d:.08s">
-        <summary>Apakah perlu memasang ffmpeg?</summary>
-        <p>Hanya untuk HLS dan DASH. Arus mendeteksi ffmpeg yang sudah terpasang dan memakainya untuk menggabungkan segmen. Unduhan file biasa tidak memerlukan ffmpeg.</p>
-      </details>
-      <details class="reveal" style="--d:.12s">
-        <summary>Data saya dikirim ke mana?</summary>
-        <p>Arus tidak memiliki telemetri otomatis. Riwayat unduhan, pengaturan, dan statistik tersimpan lokal di folder data aplikasi di PC-mu. Koneksi keluar hanya terjadi saat mengunduh, memindai halaman, mengecek rilis ke GitHub, dan saat kamu sendiri mengirim laporan bug. Pengecekan rilis bisa dimatikan.</p>
-      </details>
-      <details class="reveal" style="--d:.16s">
-        <summary>Apakah unduhan bisa dilanjutkan?</summary>
-        <p>Ya, selama server sumber mendukung range request. Arus melanjutkan dari bagian yang belum selesai, bukan mengulang dari awal.</p>
-      </details>
-      <details class="reveal" style="--d:.2s">
-        <summary>Windows versi apa yang didukung?</summary>
-        <p>Windows 10 dan 11 64-bit dengan WebView2. WebView2 umumnya sudah terpasang di Windows modern, dan installer dapat memasangnya jika belum ada.</p>
-      </details>
-      <details class="reveal" style="--d:.24s">
-        <summary>Kenapa ada popup setelah saya menekan unduh?</summary>
-        <p>Itu tawaran dukungan yang muncul setelah unduhan dimulai. Sifatnya opsional. Tutup dengan tombol Selesai atau Esc; unduhan tetap berjalan.</p>
-      </details>
-    </div>
-  </section>
-
-  <section id="unduh" class="section wrap">
-    <div class="closing reveal">
-      <div class="closing-copy">
-        <p class="eyebrow">Unduh</p>
-        <h2>Pasang Arus, lalu biarkan ia bekerja.</h2>
-        <p>Installer 5,2 MB untuk Windows 10/11 64-bit. Setelah dipasang, Arus berjalan di tray dan hanya muncul saat dibutuhkan. Tanpa akun, tanpa iklan.</p>
+  <section class="final" id="unduh" data-final>
+    <div class="final-pin">
+      <div class="final-bg" aria-hidden="true">
+        <div class="final-aurora"></div>
+        <span class="final-word">Arus</span>
+        <span class="final-grain"></span>
       </div>
-      <div class="closing-side">
-        <div class="closing-actions">
-          <a class="btn btn-primary btn-lg magnetic beam" href="https://github.com/arielbudinex-oss/Arus-Download-Manager/releases/latest/download/Arus_1.1.7_x64-setup.exe" data-download>
-            <span class="magnetic-inner">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10.5M7.8 10.3 12 14.5l4.2-4.2M5 19h14"/></svg>
-              <span class="btn-label">Unduh Arus 1.1.7</span>
-              <span class="btn-sub">Windows 10/11 · 64-bit · 5,2 MB</span>
-            </span>
+
+      <canvas class="laptop-canvas" data-laptop-canvas="final" aria-hidden="true"></canvas>
+      <div class="final-fade" aria-hidden="true"></div>
+      <div class="final-copy">
+        <h2 class="display">Tutup jendelanya, unduhannya tetap jalan.</h2>
+        <p>Arus tinggal di tray. Antrean, jadwal, dan unduhan yang sedang berjalan tetap hidup sampai kamu membukanya lagi.</p>
+        <div class="final-actions">
+          <a class="pill pill--white pill--lg" href="https://github.com/arielbudinex-oss/Arus-Download-Manager/releases/latest/download/Arus_1.1.7_x64-setup.exe" data-download>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10.5M7.8 10.3 12 14.5l4.2-4.2M5 19h14"/></svg>
+            Unduh untuk Windows
           </a>
-          <a class="btn btn-ghost btn-lg" href="https://discord.gg/K84ebNFJV" target="_blank" rel="noopener">Tanya di Discord</a>
+          <a class="pill pill--glass pill--lg" href="tutorials.html">Lihat tutorial</a>
         </div>
-        <p class="final-meta">Versi 1.1.7 · Rilis 3 Desember 2026</p>
+        <p class="final-meta">Windows 10/11 64-bit · 5,2 MB · Versi 1.1.7</p>
+      </div>
+      <div class="final-laptop" aria-hidden="true">
+        <div class="laptop">
+          <div class="laptop-lid">
+            <div class="laptop-frame">
+              <span class="laptop-cam"></span>
+              <div class="laptop-screen">
+                <span class="screen-scene">
+                  <span class="scene-mist"></span>
+                  <span class="scene-hill scene-hill--back"></span>
+                  <span class="scene-hill scene-hill--front"></span>
+                </span>
+                <div class="screen-window">
+                  <img src="assets/app-main.png" width="1440" height="900" alt="">
+                </div>
+                <span class="laptop-glare"></span>
+              </div>
+            </div>
+          </div>
+          <div class="laptop-deck">
+            <div class="laptop-keys" data-laptop-keys></div>
+            <span class="laptop-pad"></span>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -811,9 +600,9 @@
 
 <footer class="footer">
   <span class="footer-mark" aria-hidden="true">Arus</span>
-  <div class="wrap footer-grid">
+  <div class="shell footer-grid">
     <div class="footer-brand">
-      <a class="brand" href="#top" aria-label="Arus">
+      <a class="brand brand--footer" href="#top" aria-label="Arus">
         <img src="assets/icon.png?v=3" width="24" height="24" alt="">
         <span>Arus</span>
       </a>
@@ -824,31 +613,42 @@
     </div>
     <div class="footer-col">
       <h3>Produk</h3>
-      <a href="#baru">Apa yang baru</a>
       <a href="#fitur">Fitur</a>
-      <a href="tutorials.html">Tutorial video</a>
-      <a href="#panduan">Panduan</a>
-      <a href="#ringan">Kenapa ringan</a>
-      <a href="#batas">Batasan</a>
+      <a href="#cara-kerja">Cara kerja</a>
+      <a href="#ekstensi">Ekstensi</a>
+      <a href="#harga">Harga</a>
       <a href="#faq">FAQ</a>
       <a href="https://github.com/arielbudinex-oss/Arus-Download-Manager/releases" target="_blank" rel="noopener">Semua rilis</a>
     </div>
     <div class="footer-col">
-      <h3>Komunitas</h3>
+      <h3>Proyek</h3>
       <a href="https://github.com/arielbudinex-oss/Arus-Download-Manager" target="_blank" rel="noopener">GitHub</a>
       <a href="https://discord.gg/K84ebNFJV" target="_blank" rel="noopener">Discord</a>
       <a href="https://github.com/arielbudinex-oss/Arus-Download-Manager/issues" target="_blank" rel="noopener">Laporkan bug</a>
+      <a href="https://github.com/arielbudinex-oss/Arus-Download-Manager/releases/tag/v1.1.7" target="_blank" rel="noopener">Catatan rilis</a>
+    </div>
+    <div class="footer-col">
+      <h3>Sumber daya</h3>
+      <a href="tutorials.html">Tutorial video</a>
+      <a href="#ekstensi">Panduan ekstensi</a>
+      <a href="https://github.com/arielbudinex-oss/Arus-Download-Manager/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener">Lisensi pihak ketiga</a>
+      <a href="#privasi">Privasi</a>
     </div>
     <div class="footer-col">
       <h3>Legal</h3>
       <a href="https://github.com/arielbudinex-oss/Arus-Download-Manager/blob/main/LICENSE" target="_blank" rel="noopener">Lisensi MIT</a>
-      <a href="https://github.com/arielbudinex-oss/Arus-Download-Manager/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener">Lisensi pihak ketiga</a>
-      <a href="#dukungan">Dukungan QRIS</a>
+      <a href="#harga">Dukungan QRIS</a>
+      <a href="https://github.com/arielbudinex-oss/Arus-Download-Manager" target="_blank" rel="noopener">Kode sumber</a>
     </div>
   </div>
-  <div class="wrap footer-bottom">
+  <div class="shell footer-bottom">
+    <div class="footer-social">
+      <a href="https://github.com/arielbudinex-oss/Arus-Download-Manager" target="_blank" rel="noopener" aria-label="GitHub Arus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.52c.48.09.65-.21.65-.46v-1.8c-2.64.57-3.2-1.13-3.2-1.13-.43-1.1-1.05-1.39-1.05-1.39-.86-.59.06-.58.06-.58.95.07 1.45.97 1.45.97.85 1.45 2.22 1.03 2.76.79.09-.61.33-1.03.6-1.27-2.11-.24-4.33-1.05-4.33-4.69 0-1.04.37-1.89.97-2.55-.1-.24-.42-1.21.09-2.51 0 0 .8-.26 2.61.97a9.1 9.1 0 0 1 4.76 0c1.81-1.23 2.61-.97 2.61-.97.51 1.3.19 2.27.09 2.51.6.66.97 1.51.97 2.55 0 3.65-2.23 4.45-4.34 4.68.34.29.64.87.64 1.75v2.6c0 .25.17.56.66.46A9.5 9.5 0 0 0 12 2.5Z"/></svg></a>
+      <a href="https://discord.gg/K84ebNFJV" target="_blank" rel="noopener" aria-label="Discord Arus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 6.5A12 12 0 0 1 12 6a12 12 0 0 1 4.5.5c2.2 2.9 3.3 6 3.5 9.5-1.6 1.4-3.3 2.3-5 2.8l-.7-1.3c.9-.3 1.7-.7 2.4-1.2-3.2 1.5-6.2 1.5-9.4 0 .7.5 1.5.9 2.4 1.2l-.7 1.3c-1.7-.5-3.4-1.4-5-2.8.2-3.5 1.3-6.6 3.5-9.5Z"/><circle cx="9.3" cy="12.4" r="1.2"/><circle cx="14.7" cy="12.4" r="1.2"/></svg></a>
+    </div>
     <span>© 2026 Arus. Sumber terbuka di bawah lisensi MIT.</span>
     <span>Gunakan untuk konten yang kamu berhak unduh.</span>
+    <span class="footer-count">Installer diunduh <b data-download-total>—</b> kali.</span>
   </div>
 </footer>
 
@@ -864,7 +664,7 @@
       </span>
       <h3 id="support-title">Terima kasih sudah mengunduh Arus.</h3>
       <p>Installer Arus mulai diunduh. Semoga aplikasinya membantu pekerjaanmu.</p>
-      <p class="thanks-offer">Kalau mau, kamu bisa traktir kopi untuk mendukung pengembangan berikutnya. Nominal bebas, dan semua fitur tetap gratis.</p>
+      <p class="thanks-offer">Kalau mau, kamu bisa traktir sekali untuk mendukung pengembangan berikutnya. Nominal bebas, dan semua fitur tetap gratis.</p>
       <div class="thanks-actions">
         <button class="btn btn-primary" type="button" data-support-next>Dukung lewat QRIS</button>
         <button class="btn btn-ghost" type="button" data-close-support>Nanti saja</button>
@@ -927,5 +727,6 @@
 <script src="lang.js"></script>
 <script src="app.js"></script>
 <script src="track.js"></script>
+<script type="module" src="laptop3d.js"></script>
 </body>
 </html>
