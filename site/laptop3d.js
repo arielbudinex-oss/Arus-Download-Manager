@@ -1002,7 +1002,10 @@ function createStreaks() {
     depthWrite: false,
     depthTest: true,
     premultipliedAlpha: true,
-    toneMapped: false
+    toneMapped: false,
+    stencilWrite: true,
+    stencilRef: 1,
+    stencilFunc: THREE.NotEqualStencilFunc
   });
   const mesh = new THREE.Mesh(geo, material);
   mesh.frustumCulled = false;
@@ -1431,7 +1434,7 @@ function createStage(canvas, shared) {
     alpha: true,
     antialias: true,
     depth: true,
-    stencil: false,
+    stencil: true,
     premultipliedAlpha: true,
     powerPreference: 'high-performance'
   });
@@ -1460,6 +1463,17 @@ function createStage(canvas, shared) {
   });
   scene.add(model.group);
   scene.add(model.shadow);
+
+  model.group.traverse((node) => {
+    if (!node.isMesh) return;
+    const materials = Array.isArray(node.material) ? node.material : [node.material];
+    materials.forEach((entry) => {
+      entry.stencilWrite = true;
+      entry.stencilRef = 1;
+      entry.stencilFunc = THREE.AlwaysStencilFunc;
+      entry.stencilZPass = THREE.ReplaceStencilOp;
+    });
+  });
 
   const streaks = createStreaks();
   scene.add(streaks.mesh);
