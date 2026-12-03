@@ -28,13 +28,17 @@ const UNIT = 2.72 / 14.5;
 const THEME_NIGHT = { environment: 0.5, light: 1, streaks: 1, shadow: 0 };
 const THEME_DAY = { environment: 0.85, light: 0.3, streaks: 0.9, shadow: 0.42 };
 
+// Reference screen average is a warm sunrise; our wallpaper is a darker blue,
+// so the spill needs a gain to land on the reference deck luminance.
+const LIGHT_GAIN = 2.6;
+
 const NIGHT_FINISH = {
   body: 1711135, pad: 1645342, keys: 657932, well: 197380,
-  legend: 0xffffff, legendOpacity: 0.3, roughness: 0.5, glare: 0.35, sheen: 1, keySheen: 0.22, mirror: 1
+  legend: 0xffffff, legendOpacity: 0.3, roughness: 0.5, glare: 0.35, sheen: 1, mirror: 1
 };
 const DAY_FINISH = {
   body: 0xb3b7bd, pad: 0xbcc0c5, keys: 0xc6cacf, well: 0x7c8288,
-  legend: 0x23282a, legendOpacity: 0.72, roughness: 0.4, glare: 0.08, sheen: 0.55, keySheen: 0.55, mirror: 0.3
+  legend: 0x23282a, legendOpacity: 0.72, roughness: 0.4, glare: 0.08, sheen: 0.55, mirror: 0.3
 };
 
 const FONT = '"Geist", "Segoe UI", system-ui, sans-serif';
@@ -585,6 +589,21 @@ function makeScreenTexture(appImage) {
   return tex;
 }
 
+function averageCanvasColor(source) {
+  const c = document.createElement('canvas');
+  c.width = 8; c.height = 8;
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  if (!ctx) return [128, 128, 128];
+  ctx.drawImage(source, 0, 0, 8, 8);
+  const data = ctx.getImageData(0, 0, 8, 8).data;
+  const sum = [0, 0, 0];
+  for (let i = 0; i < data.length; i += 4) {
+    sum[0] += data[i]; sum[1] += data[i + 1]; sum[2] += data[i + 2];
+  }
+  const n = data.length / 4;
+  return [sum[0] / n, sum[1] / n, sum[2] / n];
+}
+
 async function loadAppImage() {
   const img = new Image();
   img.src = 'assets/app-main.png';
@@ -718,7 +737,7 @@ function buildModel({ screenTexture, anisotropy }) {
     polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8
   }));
   const pad = material(mirror(new THREE.MeshStandardMaterial({
-    color: NIGHT_FINISH.pad, metalness: 0.7, roughness: 0.4, envMapIntensity: 0.45,
+    color: NIGHT_FINISH.pad, metalness: 0.7, roughness: 0.4,
     polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -16
   }), 1.15));
   const cameraDot = material(new THREE.MeshStandardMaterial({
@@ -863,7 +882,7 @@ function buildModel({ screenTexture, anisotropy }) {
     body.roughness = t.roughness;
     pad.color.setHex(t.pad);
     keyMaterial.color.setHex(t.keys);
-    keyMaterial.envMapIntensity = t.keySheen;
+    keyMaterial.envMapIntensity = t.sheen;
     well.color.setHex(t.well);
     glass.envMapIntensity = t.sheen;
     screen.envMapIntensity = t.glare;
@@ -1500,8 +1519,8 @@ function createStage(canvas, shared) {
   function repaint() {
     const fontFamily = getComputedStyle(document.body).fontFamily;
     model.paintLegends(fontFamily);
-    const [ar, ag, ab] = readComponents('--night-accent');
-    model.light.color.setRGB(ar, ag, ab, THREE.SRGBColorSpace).lerp(new THREE.Color(1, 1, 1), 0.45);
+    const [lr, lg, lb] = averageCanvasColor(shared.screenTexture.image);
+    model.light.color.setRGB(lr / 255, lg / 255, lb / 255, THREE.SRGBColorSpace);
     const day = getComputedStyle(section).getPropertyValue('--stage-day').trim() === '1';
     theme = day ? THEME_DAY : THEME_NIGHT;
     model.setFinish(day);
@@ -1529,15 +1548,15 @@ function createStage(canvas, shared) {
 
   function applyPose(s) {
     model.group.rotation.set(tiltX * DEG, tiltY * DEG, 0);
-    model.setAngle(mix(isFinal ? 0 : 5.4, 93, s) * DEG);
-    model.setMirrorScale(isFinal ? 1 - smoothstep(0.45, 0.88, s) : 1);
-    model.setLegendScale(isFinal ? smoothstep(0.3, 0.62, s) : 1);
-    model.light.intensity = 8 * (isFinal ? mix(0.16, 0.2, s) : mix(0.07, 0.1, Math.min(1, s * 2.6))) * theme.light;
-    scene.environmentIntensity = theme.environment * (isFinal ? mix(0.05, 1, Math.min(1, s * 3)) : 1);
+    model.setAngle(mix(5.4, 93, s) * DEG);
+    model.setMirrorScale(1);
+    model.setLegendScale(1);
+    model.light.intensity = 8 * mix(1.8, 0.6, s) * theme.light * LIGHT_GAIN;
+    scene.environmentIntensity = theme.environment;
 
-    const o = (isFinal ? mix(3.6, 9.6, s) : mix(4.3, 17.5, s)) * DEG;
-    const dist = camN * (isFinal ? mix(1.3, 1.08, s) : mix(1.25, 1, s));
-    const frac = isFinal ? mix(0.87, 0.7, s) : mix(0.935, camI, s);
+    const o = mix(4.3, 17.5, s) * DEG;
+    const dist = camN * mix(1.25, 1, s);
+    const frac = mix(0.935, camI, s);
     camera.position.set(0, target.y + Math.sin(o) * dist, target.z + Math.cos(o) * dist);
     camera.near = Math.max(0.1, 0.0125 * dist);
     camera.updateProjectionMatrix();

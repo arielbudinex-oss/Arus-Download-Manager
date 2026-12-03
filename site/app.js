@@ -211,16 +211,16 @@
   }
 
   function finalVars(d) {
-    var s = 1 - smoothstep(0.26, 0.44, d);
+    var s = 1 - smoothstep(0.06, 0.8, d);
     setFinalVar('--p', d);
     setFinalVar('--open', s);
     setFinalVar('--word', smoothstep(0.06, 0.52, s));
     setFinalVar('--word-sink', 0.46 + (0.235 - 0.46) * s);
     setFinalVar('--fade', smoothstep(0.18, 0.62, s));
-    setFinalVar('--copy', smoothstep(0.3, 0.42, d));
+    setFinalVar('--copy', smoothstep(0.56, 0.86, d));
     setFinalVar('--flare', 0.4 + 0.6 * s);
-    if (finalCopy) finalCopy.inert = d < 0.3;
-    if (d > 0.36 !== finalStage.hasAttribute('data-copy-shown')) finalStage.toggleAttribute('data-copy-shown', d > 0.36);
+    if (finalCopy) finalCopy.inert = d < 0.5;
+    if (d > 0.5 !== finalStage.hasAttribute('data-copy-shown')) finalStage.toggleAttribute('data-copy-shown', d > 0.5);
     return s;
   }
 
@@ -268,6 +268,7 @@
 
   function updateScenes() {
     syncNav();
+    paintQuote();
     var on = scenesEnabled();
     if (on !== scenesOn) {
       scenesOn = on;
@@ -333,6 +334,53 @@
     updateScenes();
   });
   updateScenes();
+
+  /* ---------------------------------------------------------------- quote reveal */
+
+  var quoteP = document.querySelector('.trust-quote p');
+  var quoteSpans = [];
+
+  function quoteSource() {
+    if (!quoteP) return '';
+    var base = quoteP.getAttribute('data-quote-id');
+    if (!base) return quoteP.textContent.trim();
+    return siteLang && siteLang.current === 'en' ? siteLang.translate(base) : base;
+  }
+
+  function clearQuote() {
+    for (var i = 0; i < quoteSpans.length; i++) quoteSpans[i].style.opacity = '';
+  }
+
+  function paintQuote() {
+    if (!quoteP || !quoteSpans.length) return;
+    if (!scenesEnabled()) { clearQuote(); return; }
+    var rect = quoteP.getBoundingClientRect();
+    var vh = window.innerHeight || 800;
+    var p = clamp01((vh * 0.9 - rect.top) / (vh * 0.52));
+    var n = quoteSpans.length;
+    for (var i = 0; i < n; i++) {
+      var lit = clamp01((p * (n + 6) - i) / 3);
+      quoteSpans[i].style.opacity = String(0.16 + 0.84 * lit);
+    }
+  }
+
+  function buildQuote() {
+    if (!quoteP) return;
+    var words = quoteSource().split(' ').filter(Boolean);
+    if (!words.length) return;
+    quoteP.textContent = '';
+    quoteSpans = words.map(function (word, i) {
+      var span = document.createElement('span');
+      span.textContent = word;
+      quoteP.appendChild(span);
+      if (i < words.length - 1) quoteP.appendChild(document.createTextNode(' '));
+      return span;
+    });
+    paintQuote();
+  }
+
+  buildQuote();
+  document.addEventListener('arus:languagechange', buildQuote);
 
   /* ---------------------------------------------------------------- stats */
 

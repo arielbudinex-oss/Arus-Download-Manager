@@ -503,6 +503,7 @@
     'Tanpa vendor lock': 'No vendor lock',
     'Harga dalam rupiah. Semua fitur gratis; dukungan tidak membeli akses apa pun.': 'Prices in rupiah. Every feature is free; support does not buy access to anything.',
     'Tanya dulu sebelum mengunduh.': 'Ask first, then download.',
+    'Pilih satu pertanyaan. Arus menjawab dari pusat bantuannya sendiri.': 'Pick a question. Arus answers from its own help center.',
     'Pusat bantuan Arus': 'Arus help center',
     'Masih ada yang lain?': 'Still have another question?',
     'Tutup jendelanya, unduhannya tetap jalan.': 'Close the window, the downloads keep going.',

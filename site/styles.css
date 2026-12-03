@@ -1421,8 +1421,8 @@ button { cursor: pointer; }
 }
 .privacy-icon svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .privacy-card h3 {
-  margin-top: auto;
-  padding-top: 56px;
+  margin-top: 0;
+  padding-top: 72px;
   font-size: 17px;
   font-weight: 500;
   letter-spacing: -0.02em;
@@ -1590,6 +1590,8 @@ button { cursor: pointer; }
 .plan-note { margin-top: 28px; text-align: center; color: var(--faint); font-size: 12.5px; }
 
 /* FAQ */
+.faq .split-head { display: block; }
+.faq .split-head p { margin-top: 22px; max-width: 430px; justify-self: start; }
 .faq-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1903,7 +1905,7 @@ button { cursor: pointer; }
   color: rgba(216, 232, 248, 0.4);
   font-size: 11.5px;
 }
-.footer-social { display: flex; align-items: center; gap: 16px; margin-right: auto; }
+.footer-social { display: flex; align-items: center; gap: 16px; margin-left: auto; }
 .footer-social a { color: var(--faint); transition: color 0.2s ease; }
 .footer-social a:hover { color: var(--text); }
 .footer-social svg { display: block; width: 16px; height: 16px; fill: currentColor; }
@@ -2168,7 +2170,7 @@ html.dialog-open, html.dialog-open body { overflow: hidden; }
   .footer-col:last-child { grid-column: auto; }
   .footer-brand > p, .footer-brand .footer-fine { max-width: 520px; }
   .footer-bottom { gap: 10px 20px; }
-  .footer-social { width: 100%; margin-right: 0; }
+  .footer-social { width: 100%; margin-left: 0; }
   .nav.is-scrolled { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
 }
 
