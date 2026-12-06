@@ -298,7 +298,7 @@ window.ARUS_TUTORIALS = {
         "steps": [
           "Open settings",
           "Global limit",
-          "Per-file cap",
+          "Per-file limit",
           "Priority"
         ],
         "video": "assets/tutorials/en/02-speed-and-priority.mp4",
@@ -471,7 +471,7 @@ window.ARUS_TUTORIALS = {
         "steps": [
           "New download",
           "Set a start time",
-          "Scheduled view",
+          "Scheduled category",
           "Automatic start"
         ],
         "video": "assets/tutorials/en/03-scheduled-downloads.mp4",
@@ -555,7 +555,7 @@ window.ARUS_TUTORIALS = {
     {
       "key": "04",
       "id": {
-        "title": "Impor massal dan pindai",
+        "title": "Impor massal dan pindai halaman",
         "steps": [
           "Tab batch",
           "Tempel tautan",
@@ -616,7 +616,7 @@ window.ARUS_TUTORIALS = {
           {
             "start": 32.926,
             "end": 38.836,
-            "text": "Arus membaca halaman dan menampilkan sumber video, audio, serta stream H L S yang tersedia."
+            "text": "Arus membaca halaman dan menampilkan sumber video, audio, serta stream HLS yang tersedia."
           },
           {
             "start": 38.836,
@@ -636,7 +636,7 @@ window.ARUS_TUTORIALS = {
           {
             "start": 48.383,
             "end": 54.293,
-            "text": "Dengan Batch dan Pindai, pekerjaan yang biasanya memakan banyak klik jadi jauh lebih cepat."
+            "text": "Dengan Batch dan Pindai, pekerjaan yang biasanya memakan banyak klik menjadi jauh lebih cepat."
           },
           {
             "start": 54.293,
@@ -646,7 +646,7 @@ window.ARUS_TUTORIALS = {
         ]
       },
       "en": {
-        "title": "Batch and page scan",
+        "title": "Bulk import and page scan",
         "steps": [
           "Batch tab",
           "Paste links",
@@ -769,7 +769,7 @@ window.ARUS_TUTORIALS = {
           {
             "start": 11.03,
             "end": 16.1,
-            "text": "Arus membaca file yang tersimpan dan menghitung kode S H A, dua lima enam."
+            "text": "Arus membaca file yang tersimpan dan menghitung kode SHA-256."
           },
           {
             "start": 16.1,
@@ -853,7 +853,7 @@ window.ARUS_TUTORIALS = {
           {
             "start": 11.091,
             "end": 15.761,
-            "text": "Arus reads the saved file and calculates the S H A, two fifty-six, code."
+            "text": "Arus reads the saved file and calculates the SHA-256 code."
           },
           {
             "start": 15.761,
@@ -981,7 +981,7 @@ window.ARUS_TUTORIALS = {
           {
             "start": 36.414,
             "end": 41.373,
-            "text": "Mau lebih cepat? Tekan Alt Shift A untuk menangkap media di bawah kursor."
+            "text": "Mau lebih cepat? Tekan Alt+Shift+A untuk menangkap media di bawah kursor."
           },
           {
             "start": 41.373,
@@ -1076,7 +1076,7 @@ window.ARUS_TUTORIALS = {
           {
             "start": 33.97,
             "end": 38.357,
-            "text": "Want it faster? Press Alt Shift A to grab the media under your cursor."
+            "text": "Want it faster? Press Alt+Shift+A to grab the media under your cursor."
           },
           {
             "start": 38.357,
@@ -1107,7 +1107,7 @@ window.ARUS_TUTORIALS = {
         "title": "Berbagi ke perangkat",
         "steps": [
           "Mulai berbagi",
-          "Pindai QR",
+          "Pindai kode QR",
           "Jelajahi dari ponsel",
           "Hentikan berbagi"
         ],
@@ -1144,17 +1144,17 @@ window.ARUS_TUTORIALS = {
           {
             "start": 15.528,
             "end": 19.956,
-            "text": "Setelah mulai berbagi, Arus menampilkan kode Q R dan tautan privat."
+            "text": "Setelah mulai berbagi, Arus menampilkan kode QR dan tautan privat."
           },
           {
             "start": 19.956,
             "end": 22.334,
-            "text": "Sambungkan ponsel ke WiFi yang sama."
+            "text": "Sambungkan ponsel ke Wi-Fi yang sama."
           },
           {
             "start": 22.334,
             "end": 26.167,
-            "text": "Pindai kode Q R, lalu jelajahi folder dari browser ponsel."
+            "text": "Pindai kode QR, lalu jelajahi folder dari browser ponsel."
           },
           {
             "start": 26.167,
@@ -1197,7 +1197,7 @@ window.ARUS_TUTORIALS = {
         "title": "Share to a device",
         "steps": [
           "Start sharing",
-          "Scan the QR",
+          "Scan the QR code",
           "Browse on phone",
           "Stop sharing"
         ],
@@ -1234,17 +1234,17 @@ window.ARUS_TUTORIALS = {
           {
             "start": 14.185,
             "end": 17.944,
-            "text": "When sharing starts, Arus shows a Q R code and a private link."
+            "text": "When sharing starts, Arus shows a QR code and a private link."
           },
           {
             "start": 17.944,
             "end": 20.126,
-            "text": "Connect your phone to the same WiFi."
+            "text": "Connect your phone to the same Wi-Fi."
           },
           {
             "start": 20.126,
             "end": 24.249,
-            "text": "Scan the Q R code, then browse the folder from your phone's browser."
+            "text": "Scan the QR code, then browse the folder from your phone's browser."
           },
           {
             "start": 24.249,

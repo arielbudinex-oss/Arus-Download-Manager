@@ -419,6 +419,25 @@
   jumpToHash();
   observeLazy();
 
+  function playFirst(event) {
+    var view = views.length ? views[0] : null;
+    if (!view) return;
+    event.preventDefault();
+    if (location.hash !== '#' + view.article.id) {
+      try { history.replaceState(null, '', '#' + view.article.id); } catch (error) { /* ignore */ }
+    }
+    view.article.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'start' });
+    if (!view.loaded) loadSource(view, resolve(view.entry, current), null);
+    play(view.video);
+  }
+  var heroPlays = document.querySelectorAll('.tut-hero a[href="#bab-01"]');
+  for (var h = 0; h < heroPlays.length; h += 1) {
+    heroPlays[h].addEventListener('click', function (event) {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+      playFirst(event);
+    });
+  }
+
   indexList.addEventListener('click', function (event) {
     var link = event.target.closest('a[data-key]');
     if (link) setActive(link.getAttribute('data-key'));

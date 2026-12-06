@@ -1498,6 +1498,8 @@ function createStage(canvas, shared) {
   let tiltYT = 0;
   let visible = false;
   let running = false;
+  let contextLost = false;
+  let painted = false;
   let poseDirty = true;
   let firstFrame = true;
   let rafId = 0;
@@ -1629,8 +1631,21 @@ function createStage(canvas, shared) {
     poseDirty = true;
   }
 
+  function markLive() {
+    if (section) section.classList.add('laptop-gl');
+    canvas.style.opacity = '1';
+    if (section) section.dataset.scene = 'ready';
+  }
+
+  function markFallback() {
+    if (section) section.classList.remove('laptop-gl');
+    canvas.style.opacity = '0';
+    if (section) section.removeAttribute('data-scene');
+  }
+
   function frame(now) {
     rafId = requestAnimationFrame(frame);
+    if (contextLost) return;
     const dt = Math.min(now - lastTick, 50);
     lastTick = now;
 
@@ -1672,9 +1687,9 @@ function createStage(canvas, shared) {
     poseDirty = false;
     renderer.render(scene, camera);
     firstFrame = false;
-    if (canvas.style.opacity !== '1') {
-      canvas.style.opacity = '1';
-      section.dataset.scene = 'ready';
+    if (!painted) {
+      painted = true;
+      markLive();
     }
   }
 
@@ -1698,6 +1713,7 @@ function createStage(canvas, shared) {
   const resizeObserver = new ResizeObserver(() => {
     cancelAnimationFrame(resizeId);
     resizeId = requestAnimationFrame(() => {
+      if (contextLost) return;
       calibrate();
       applyPose(display);
       renderer.render(scene, camera);
@@ -1728,13 +1744,39 @@ function createStage(canvas, shared) {
   };
   document.addEventListener('visibilitychange', onVisibility);
 
+  canvas.addEventListener('webglcontextlost', function (event) {
+    event.preventDefault();
+    contextLost = true;
+    stopLoop();
+    markFallback();
+  });
+
+  canvas.addEventListener('webglcontextrestored', function () {
+    contextLost = false;
+    calibrate();
+    repaint();
+    applyPose(display);
+    try {
+      renderer.render(scene, camera);
+      painted = true;
+      markLive();
+    } catch {
+      markFallback();
+    }
+    if (visible) startLoop();
+  });
+
   calibrate();
   repaint();
   applyPose(0);
-  renderer.render(scene, camera);
-  firstFrame = false;
-  canvas.style.opacity = '1';
-  if (section) section.dataset.scene = 'ready';
+  try {
+    renderer.render(scene, camera);
+    firstFrame = false;
+    painted = true;
+    markLive();
+  } catch {
+    markFallback();
+  }
   document.fonts.ready.then(() => repaint());
 
   return {
@@ -1785,19 +1827,19 @@ async function init() {
     const probe = document.createElement('canvas');
     const gl = probe.getContext('webgl2');
     if (!gl) return;
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
   } catch { return; }
 
   try { await document.fonts.ready; } catch {}
   const appImage = await loadAppImage();
   const screenTexture = makeScreenTexture(appImage);
 
-  document.documentElement.classList.add('has-webgl');
-
   const stages = {};
   for (const canvas of canvases) {
     const name = canvas.getAttribute('data-laptop-canvas');
     const link = name === 'final' ? AURORA_LINKS.final : AURORA_LINKS.hero;
-    const stage = createStage(canvas, { screenTexture, link });
+    let stage = null;
+    try { stage = createStage(canvas, { screenTexture, link }); } catch { stage = null; }
     if (stage) stages[name] = stage;
   }
 

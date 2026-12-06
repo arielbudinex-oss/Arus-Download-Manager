@@ -590,9 +590,9 @@ button { cursor: pointer; }
   pointer-events: none;
 }
 @media (min-width: 981px) and (prefers-reduced-motion: no-preference) {
-  .has-webgl .laptop-canvas { display: block; }
-  .has-webgl .laptop-stage,
-  .has-webgl .final-laptop { display: none; }
+  .laptop-gl .laptop-canvas { display: block; }
+  .laptop-gl .laptop-stage,
+  .laptop-gl .final-laptop { display: none; }
 }
 
 .laptop-stage {
